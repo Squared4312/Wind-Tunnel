@@ -735,6 +735,16 @@ public class LatticeBoltzmannCFDSolver {
             if (z < simulationZ-1) {adjacent[5] = index+(simulationX*simulationY);}
             else {adjacent[5] = -1;}
 
+            // verify that the filled area doesn't touch the borders of the simulation, to avoid filling entire simulation
+            for (int index=0; index<4; index++) {
+                if (adjacent[index] == -1) {
+                    return;
+                }
+            }
+            if (settings.getSolver().equals(Solver.THREE_D) && (adjacent[4] == -1 || adjacent[5] == -1)) {
+                return;
+            }
+
             for (int neighbourIndex : adjacent) {
                 if (neighbourIndex >= 0 && !barriers[neighbourIndex] && !visited[neighbourIndex]) {
                     visited[neighbourIndex] = true;
@@ -744,6 +754,7 @@ public class LatticeBoltzmannCFDSolver {
             }
         }
 
+        // fill barriers
         for (int index=0; index<numOfCells; index++) {
             if (!barriers[index] && !visited[index] && !insideShape) {
                 addBarrier(index, fixedBarrier);
