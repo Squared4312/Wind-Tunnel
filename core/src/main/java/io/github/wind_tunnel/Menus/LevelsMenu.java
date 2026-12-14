@@ -51,6 +51,7 @@ public class LevelsMenu implements Menu {
 
         if (settings.getSimulationRunning()) {
             cfdSolver.doStep();
+            cfdSolver.levelScoring();
         }
 
         sr.begin(ShapeRenderer.ShapeType.Filled);

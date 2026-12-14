@@ -90,6 +90,9 @@ public class LatticeBoltzmannCFDSolver {
     private Vector2 tip = new Vector2();
     private Vector3 centre = new Vector3();
 
+    private float levelScore;
+    private float[] averageCell;
+
     private static LatticeBoltzmannCFDSolver instance;
 
     public static LatticeBoltzmannCFDSolver getInstance() {
@@ -830,6 +833,28 @@ public class LatticeBoltzmannCFDSolver {
         return curl;
     }
 
+    public void levelScoring() {
+        averageCell = new float[neighbours];
+
+        for (int index=0; index<numOfCells; index++) {
+            x = getXFromIndex(index);
+            y = getYFromIndex(index);
+            z = getZFromIndex(index);
+            if (x == simulationX-2) {
+                for (int count=0; count<neighbours; count++) {
+                    averageCell[count] += densities[index+count];
+                }
+            }
+        }
+        for (int count=0; count<neighbours; count++) {
+            averageCell[count] /= simulationY-1;
+        }
+
+        // add scoring system here
+
+
+        settings.setLevelScore(levelScore);
+    }
 
     public void addBarrier(int index, boolean fixedBarrier) {
         x = getXFromIndex(index);
