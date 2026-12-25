@@ -23,11 +23,13 @@ public class LevelsMenu implements Menu {
     private Rectangle runButton;
     private Rectangle pauseButton;
     private Rectangle stepButton;
+    private Rectangle closeTutorialButton;
 
     private Texture backIcon;
     private Texture settingsIcon;
     private Texture pauseIcon;
     private Texture stepIcon;
+    private Texture closeTutorialIcon;
 
     private float barriersTextX = 0;
     private float scoreTextX = 0;
@@ -44,6 +46,7 @@ public class LevelsMenu implements Menu {
         this.settingsIcon = util.loadIcon("settings");
         this.pauseIcon = util.loadIcon("pause");
         this.stepIcon = util.loadIcon("stepArrow");
+        this.closeTutorialIcon = util.loadIcon("closeTutorial");
     }
 
     @Override
@@ -75,6 +78,11 @@ public class LevelsMenu implements Menu {
 
                 util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), barriersTextX-22.5f+(685-barriersTextX+42.5f)/2, 1022.5f, 685-barriersTextX+42.5f, 75, 16); // barriers
                 util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1215+(scoreTextX-1192.5f)/2, 1022.5f, scoreTextX-1192.5f, 75, 16); // score
+
+                if (settings.getRenderLevelTutorial()) {
+                    util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 960, 590, 1200, 400, 16);
+                    closeTutorialButton = util.renderRoundedRectangle(sr, Colours.QUIT_BUTTON.get(), 1515, 745, 40, 40, 16);
+                }
             }
         sr.end();
 
@@ -95,12 +103,27 @@ public class LevelsMenu implements Menu {
                 util.renderText(batch, "(" + (int) settings.getIntersectionPoint().x + ", " + (int) settings.getIntersectionPoint().y + ", " + (int) settings.getIntersectionPoint().z + ")", Colours.TEXT.get(), 57.5f, 57.5f, 36, TextAlignment.LEFT);
 
                 barriersTextX = util.renderText(batch, settings.getAvailableBarriers() + "/" + settings.getMaxBarriers(), Colours.TEXT.get(), 685, 1022.5f, 36, TextAlignment.RIGHT); // barriers
-                scoreTextX = util.renderText(batch, settings.getLevelScore() + "%", Colours.TEXT.get(), 1235, 1022.5f, 36, TextAlignment.LEFT); // score
+                scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*10)/10d + "%", Colours.TEXT.get(), 1235, 1022.5f, 36, TextAlignment.LEFT); // score
             }
 
             util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
             util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
+
+            renderTutorial(batch);
         batch.end();
+    }
+
+    public void renderTutorial(SpriteBatch batch) {
+        if (!settings.getRenderLevelTutorial() || !settings.getRenderUI()) {return;}
+
+        util.renderIcon(batch, closeTutorialIcon, 1515, 745);
+
+        util.renderText(batch, "Levels Information", Colours.TEXT.get(), 960, 740, 36, TextAlignment.CENTRE); // goal
+        util.renderText(batch, "goal: add barriers around the shape to reduce its drag", Colours.TEXT.get(), 960, 640, 36, TextAlignment.CENTRE); // goal
+        util.renderText(batch, "left: barriers you have left / total barriers", Colours.TEXT.get(), 960, 590, 36, TextAlignment.CENTRE); // barriers explanation
+        util.renderText(batch, "middle: scroll left, level name, scroll right", Colours.TEXT.get(), 960, 540, 36, TextAlignment.CENTRE); // level selection explanation
+        util.renderText(batch, "right: your score, where less drag means a higher score", Colours.TEXT.get(), 960, 490, 36, TextAlignment.CENTRE); // score explanation 1
+        util.renderText(batch, "100% means no drag, and near 0% is like hitting a wall", Colours.TEXT.get(), 960, 440, 36, TextAlignment.CENTRE); // score explanation 2
     }
 
     @Override
@@ -130,6 +153,10 @@ public class LevelsMenu implements Menu {
                 if (!settings.getSimulationRunning()) {
                     cfdSolver.doStep();
                 }
+            }
+            if (util.isButtonClicked(closeTutorialButton)) {
+                settings.setPlaceBarriers(false);
+                settings.setRenderLevelTutorial(false);
             }
         }
 

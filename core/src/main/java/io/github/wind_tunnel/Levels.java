@@ -12,6 +12,10 @@ public class Levels {
     private int levelNumber;
     private String levelsFolder;
 
+    // {index of resolution in settings.getResolutionValues(), 0=2D 1=3D, max barriers}
+    private int[][] levelData = {{2, 0, 100}, {2, 0, 100}, {3, 0, 100}, {3, 0, 100}, {2, 0, 100}, {4, 0, 200}, {2, 0, 100}, {2, 0, 100}, {4, 0, 200}, {4, 0, 200}};
+    private int z;
+
     // lockedSettings: resolution, flowspeed, viscosity, plot, brushSize, solver, barrierShapes, clearBarriers, showFlowLines, renderUI, renderSelectedZPlane
 
     public Levels() {
@@ -25,35 +29,19 @@ public class Levels {
     public void loadSelectedLevel() {
         settings.reset();
         levelNumber = settings.getLevelNumber();
-        if (levelNumber == 1) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[2][0], settings.getResolutionValues()[2][1], 1)); // 128x72x1
-        } else if (levelNumber == 2) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[2][0], settings.getResolutionValues()[2][1], 1)); // 128x72x1
-        } else if (levelNumber == 3) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[3][0], settings.getResolutionValues()[3][1], 1)); // 256x144x1
-        } else if (levelNumber == 4) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[3][0], settings.getResolutionValues()[3][1], 1)); // 256x144x1
-        } else if (levelNumber == 5) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[2][0], settings.getResolutionValues()[2][1], 1)); // 128x72x1
-        } else if (levelNumber == 6) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[4][0], settings.getResolutionValues()[4][1], 1)); // 512x288x1
-        } else if (levelNumber == 7) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[2][0], settings.getResolutionValues()[2][1], 1)); // 128x72x1
-        } else if (levelNumber == 8) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[2][0], settings.getResolutionValues()[2][1], 1)); // 128x72x1
-        } else if (levelNumber == 9) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[4][0], settings.getResolutionValues()[4][1], 1)); // 512x288x1
-        } else if (levelNumber == 10) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[4][0], settings.getResolutionValues()[4][1], 1)); // 512x288x1
-        } else if (levelNumber == 11) {
-            settings.setResolution(new Vector3(settings.getResolutionValues()[2][0], settings.getResolutionValues()[2][1], settings.getResolutionValues()[2][1])); // 128x72x72
-        }
 
-        if (levelNumber >= 1 && levelNumber <= 10) {
-            settings.setSolver(Solver.TWO_D);
-        } else if (levelNumber >= 11 && levelNumber <= 20) {
-            settings.setSolver(Solver.THREE_D);
+        if (levelData[levelNumber-1][1] == 0) { // 2D
+            z = 1;
+        } else {
+            z = settings.getResolutionValues()[levelData[levelNumber-1][1]][1];
         }
+        settings.setResolution(new Vector3(settings.getResolutionValues()[levelData[levelNumber-1][0]][0], settings.getResolutionValues()[levelData[levelNumber-1][0]][1], z));
+
+        if (levelData[levelNumber-1][1] == 0) {
+            settings.setSolver(Solver.TWO_D);
+        } /*else {
+            settings.setSolver(Solver.THREE_D);
+        }*/
 
         cfdSolver.initialiseFluid();
         settings.resetLockedSettings();
@@ -72,40 +60,8 @@ public class Levels {
         settings.setLockedSettingAt(6, true);
         settings.setLockedSettingAt(11, true);
 
-        if (levelNumber == 1) {
-            settings.setAvailableBarriers(100);
-            settings.setMaxBarriers(100);
-        } else if (levelNumber == 2) {
-            settings.setAvailableBarriers(100);
-            settings.setMaxBarriers(100);
-        } else if (levelNumber == 3) {
-            settings.setAvailableBarriers(100);
-            settings.setMaxBarriers(100);
-        } else if (levelNumber == 4) {
-            settings.setAvailableBarriers(100);
-            settings.setMaxBarriers(100);
-        } else if (levelNumber == 5) {
-            settings.setAvailableBarriers(100);
-            settings.setMaxBarriers(100);
-        } else if (levelNumber == 6) {
-            settings.setAvailableBarriers(200);
-            settings.setMaxBarriers(200);
-        } else if (levelNumber == 7) {
-            settings.setAvailableBarriers(100);
-            settings.setMaxBarriers(100);
-        } else if (levelNumber == 8) {
-            settings.setAvailableBarriers(100);
-            settings.setMaxBarriers(100);
-        } else if (levelNumber == 9) {
-            settings.setAvailableBarriers(200);
-            settings.setMaxBarriers(200);
-        } else if (levelNumber == 10) {
-            settings.setAvailableBarriers(200);
-            settings.setMaxBarriers(200);
-        } else if (levelNumber == 11) {
-            settings.setAvailableBarriers(250);
-            settings.setMaxBarriers(250);
-        }
+        settings.setAvailableBarriers(levelData[levelNumber-1][2]);
+        settings.setMaxBarriers(levelData[levelNumber-1][2]);
 
         settings.resetFixedBarriers();
         /*
@@ -127,27 +83,37 @@ public class Levels {
         if (levelNumber == 1) {
             shapeDrawer.line(new Vector3(50, 30, 0), new Vector3(50, 42, 0), true);
         } else if (levelNumber == 2) {
-            shapeDrawer.circle(48, 36, 0, 8, false, true);
+            shapeDrawer.circle(48, 36, 0, 8, true, true);
         } else if (levelNumber == 3) {
-            fileImporter.loadBitmap(levelsFolder + "airfoil.bmp", true, false);
+            fileImporter.loadBitmap(levelsFolder + "airfoil.bmp", true, true);
         } else if (levelNumber == 4) {
             fileImporter.loadBitmap(levelsFolder + "pizza_slice.bmp", true, false);
         } else if (levelNumber == 5) {
-            fileImporter.loadBitmap(levelsFolder + "apple.bmp", true, false);
+            fileImporter.loadBitmap(levelsFolder + "apple.bmp", true, true);
         } else if (levelNumber == 6) {
             fileImporter.loadBitmap(levelsFolder + "f1_car.bmp", true, false);
         } else if (levelNumber == 7) {
-            fileImporter.loadBitmap(levelsFolder + "stickman.bmp", true, false);
+            fileImporter.loadBitmap(levelsFolder + "stickman.bmp", true, true);
         } else if (levelNumber == 8) {
             fileImporter.loadBitmap(levelsFolder + "nerd_face.bmp", true, false);
         } else if (levelNumber == 9) {
             fileImporter.loadBitmap(levelsFolder + "hello_world.bmp", true, false);
         } else if (levelNumber == 10) {
             fileImporter.loadBitmap(levelsFolder + "trollface.bmp", true, false);
-        } else if (levelNumber == 11) {
+        } /*else if (levelNumber == 11) {
             fileImporter.loadOBJModel(levelsFolder + "cube.obj", true, true);
-        }
+        }*/
         settings.setLoadedLevel(true);
         settings.setBrushSize(1);
+    }
+
+    public int[] getLevelResolution(int number) {
+        return settings.getResolutionValues()[levelData[number][0]];
+    }
+
+    public int getLevelNumOfCells(int number) {
+        if (levelData[number][1] == 0) {z = 1;}
+        else {z = settings.getResolutionValues()[levelData[levelNumber-1][1]][1];}
+        return settings.getResolutionValues()[levelData[number][0]][0] * settings.getResolutionValues()[levelData[number][0]][1] * z;
     }
 }

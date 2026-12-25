@@ -80,7 +80,7 @@ public class LatticeBoltzmannCFDSolver {
 
     private int numOfColours = 600;
     private Color[] colours = new Color[numOfColours];
-    float contrast;
+    private float contrast;
 
     private float[] cellAverageVelocities;
     private float[] cellDensities;
@@ -90,8 +90,10 @@ public class LatticeBoltzmannCFDSolver {
     private Vector2 tip = new Vector2();
     private Vector3 centre = new Vector3();
 
-    private float levelScore;
-    private float[] averageCell;
+    private float stepDrag = 0;
+    private float drag = 0;
+    private float crossSectionArea;
+    private float relativeDrag;
 
     private static LatticeBoltzmannCFDSolver instance;
 
@@ -131,6 +133,7 @@ public class LatticeBoltzmannCFDSolver {
         this.cellAverageVelocities = new float[numOfCells*3];
         this.cellDensities = new float[numOfCells];
         this.barriers = scaleBarriersUsingResolution();
+        this.drag = 0;
 
         if (v != settings.getFlowSpeed()) {
             v = settings.getFlowSpeed();
@@ -196,6 +199,7 @@ public class LatticeBoltzmannCFDSolver {
             for (int count=0; count<neighbours; count++) {
                 cellDensity += densities[index+count];
             }
+            if (cellDensity == 0) {continue;}
             oneOverCellDensity = 1/cellDensity;
             // calculate the cell's x and y average velocity for calculating colours and relaxation time
             cellVelocity.x = densities[index+1]+densities[index+2]+densities[index+3]-densities[index+4]-densities[index+5]-densities[index+6];
@@ -389,6 +393,7 @@ public class LatticeBoltzmannCFDSolver {
     public void bounce() {
         // "bounce" the fluid off barriers
 
+        stepDrag = 0;
         for (int cell=0; cell<numOfCells; cell++) {
             if (isBarrier(cell)) {
                 index = cell*neighbours;
@@ -418,12 +423,20 @@ public class LatticeBoltzmannCFDSolver {
                     if (densities[index+17] > 0) {densities[densitiesCellIndexAt(x, y-1, z-1)+13] += densities[index+17];} // 011
                     if (densities[index+18] > 0) {densities[densitiesCellIndexAt(x, y+1, z-1)+12] += densities[index+18];} // 0-11
                 }
+
+                // each time the fluid hits a barrier, the fluid reverses its direction which means a change in 2*speed
+                stepDrag += 2*(densities[index+1]+densities[index+2]+densities[index+3]-densities[index+4]-densities[index+5]-densities[index+6]);
+                if (neighbours == 19) {
+                    stepDrag += 2*(densities[index+10]+densities[index+15]-densities[index+11]-densities[index+16]);
+                }
+
                 // zero barrier
                 for (int count=0; count<neighbours; count++) {
                     densities[index+count] = 0;
                 }
             }
         }
+        drag += 0.002f*(stepDrag-drag); // helps smooth out the drag
     }
 
     public void render(ShapeRenderer sr) {
@@ -707,7 +720,7 @@ public class LatticeBoltzmannCFDSolver {
         int tail = 0;
 
         // start from origin
-        if ((index >= 0 && index < numOfCells) && !barriers[index]) {
+        if ((origin >= 0 && origin < numOfCells) && !barriers[origin]) {
             visited[origin] = true;
             queue[tail] = origin;
             tail += 1;
@@ -740,7 +753,7 @@ public class LatticeBoltzmannCFDSolver {
 
             // verify that the filled area doesn't touch the borders of the simulation, to avoid filling entire simulation
             for (int index=0; index<4; index++) {
-                if (adjacent[index] == -1) {
+                if (adjacent[index] == -1 && insideShape) {
                     return;
                 }
             }
@@ -834,26 +847,21 @@ public class LatticeBoltzmannCFDSolver {
     }
 
     public void levelScoring() {
-        averageCell = new float[neighbours];
-
-        for (int index=0; index<numOfCells; index++) {
-            x = getXFromIndex(index);
-            y = getYFromIndex(index);
-            z = getZFromIndex(index);
-            if (x == simulationX-2) {
-                for (int count=0; count<neighbours; count++) {
-                    averageCell[count] += densities[index+count];
-                }
-            }
+        crossSectionArea = simulationY-2;
+        if (neighbours == 19) {
+            crossSectionArea *= simulationZ-2;
         }
-        for (int count=0; count<neighbours; count++) {
-            averageCell[count] /= simulationY-1;
-        }
-
-        // add scoring system here
-
-
-        settings.setLevelScore(levelScore);
+        /*
+        relativeDrag is based on the drag coefficient equation: Cd = F / (1/2 * p * v^2 * A)
+        where:
+        - F is the drag force on the barriers (drag)
+        - v^2 is the flow speed squared
+        - A is the tunnel's cross-section area, so every shape is measured against the same reference and scores can be compared
+        - the 1/2 is cancelled out by the 2 in the score formula
+        - the fluid density p is left out because it is about 1 in LBM
+        */
+        relativeDrag = drag/(settings.getFlowSpeed()*settings.getFlowSpeed()*crossSectionArea);
+        settings.setLevelScore(100/(1 + 2*relativeDrag));
     }
 
     public void addBarrier(int index, boolean fixedBarrier) {

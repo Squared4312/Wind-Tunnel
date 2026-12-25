@@ -25,6 +25,7 @@ public class Keybinds {
         Input.Keys.E, // initialise the fluid
         Input.Keys.EQUALS, Input.Keys.MINUS, // change brush size
         Input.Keys.F, // fill enclosed shapes
+        Input.Keys.TAB, // render UI
     };
 
     private static Keybinds instance;
@@ -97,6 +98,9 @@ public class Keybinds {
                 cellPosition.z = 0;
             }
             cfdSolver.fillEnclosedShapes(cfdSolver.cellIndexAt((int) cellPosition.x, (int) cellPosition.y, (int) cellPosition.z), true, false);
+        }
+        if (Gdx.input.isKeyJustPressed(binds[16])) {
+            settings.setRenderUI(!settings.getRenderUI());
         }
     }
 

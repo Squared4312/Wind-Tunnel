@@ -16,18 +16,21 @@ public class MainMenu implements Menu {
     private Menu levelsMenu;
     private Menu freeplayMenu;
     private Menu aboutMenu;
+    private Menu leaderboardMenu;
 
     private Rectangle quitButton;
     private Rectangle settingsButton;
     private Rectangle levelsButton;
     private Rectangle freeplayButton;
     private Rectangle aboutButton;
+    private Rectangle leaderboardButton;
 
     private Texture quitIcon;
     private Texture settingsIcon;
     private Texture aboutIcon;
+    private Texture leaderboardIcon;
 
-    public MainMenu(Menu settingsMenu, Menu levelsMenu, Menu freeplayMenu, Menu aboutMenu) {
+    public MainMenu(Menu settingsMenu, Menu levelsMenu, Menu freeplayMenu, Menu aboutMenu, Menu leaderboardMenu) {
         this.settings = Settings.getInstance();
         this.util = new MenuUtil();
 
@@ -35,10 +38,12 @@ public class MainMenu implements Menu {
         this.levelsMenu = levelsMenu;
         this.freeplayMenu = freeplayMenu;
         this.aboutMenu = aboutMenu;
+        this.leaderboardMenu = leaderboardMenu;
 
         this.quitIcon = util.loadIcon("quit");
         this.settingsIcon = util.loadIcon("settings");
         this.aboutIcon = util.loadIcon("about");
+        this.leaderboardIcon = util.loadIcon("leaderboard");
     }
 
     @Override
@@ -49,6 +54,7 @@ public class MainMenu implements Menu {
             levelsButton = util.renderButton(sr, Colours.BUTTON_OUTLINE.get(), Colours.BUTTON_FILL.get(), util.getScreenDimensions().x/2, 580, 700, 150, 16);
             freeplayButton = util.renderButton(sr, Colours.BUTTON_OUTLINE.get(), Colours.BUTTON_FILL.get(), util.getScreenDimensions().x/2, 380, 700, 150, 16);
             aboutButton = util.getHitbox(57.5f, 57.5f, 75, 75);
+            leaderboardButton = util.getHitbox(57.5f, 152.5f, 75, 75);
         sr.end();
 
         batch.begin();
@@ -58,6 +64,7 @@ public class MainMenu implements Menu {
             util.renderIcon(batch, quitIcon, 1862.5f, 1022.5f);
             util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
             util.renderIcon(batch, aboutIcon, 57.5f, 57.5f);
+            util.renderIcon(batch, leaderboardIcon, 57.5f, 152.5f);
         batch.end();
     }
 
@@ -77,6 +84,9 @@ public class MainMenu implements Menu {
         }
         if (util.isButtonClicked(aboutButton)) {
             navigator.open(aboutMenu);
+        }
+        if (util.isButtonClicked(leaderboardButton)) {
+            navigator.open(leaderboardMenu);
         }
     }
 

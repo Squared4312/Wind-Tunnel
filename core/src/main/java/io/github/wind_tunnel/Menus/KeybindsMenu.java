@@ -43,13 +43,14 @@ public class KeybindsMenu implements Menu {
             util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 542.5f, 600, 75, 16); // r3
             util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 442.5f, 600, 75, 16); // r4
             util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 342.5f, 600, 75, 16); // r5
+            util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 242.5f, 600, 75, 16); // r6
         sr.end();
 
         batch.begin();
             util.renderText(batch, "keybinds", Colours.TEXT.get(), util.getScreenDimensions().x/2, 953, 96, TextAlignment.CENTRE);
 
-            util.renderText(batch, "rotate", Colours.TEXT.get(), 320, 742.5f, 36, TextAlignment.LEFT); // l1
-            util.renderText(batch, "zoom", Colours.TEXT.get(), 320, 642.5f, 36, TextAlignment.LEFT); // l2
+            util.renderText(batch, "rotate (3D only)", Colours.TEXT.get(), 320, 742.5f, 36, TextAlignment.LEFT); // l1
+            util.renderText(batch, "zoom (3D only)", Colours.TEXT.get(), 320, 642.5f, 36, TextAlignment.LEFT); // l2
             util.renderText(batch, "pause/run", Colours.TEXT.get(), 320, 542.5f, 36, TextAlignment.LEFT); // l3
             util.renderText(batch, "step simulation", Colours.TEXT.get(), 320, 442.5f, 36, TextAlignment.LEFT); // l4
             util.renderText(batch, "draw barriers", Colours.TEXT.get(), 320, 342.5f, 36, TextAlignment.LEFT); // l5
@@ -60,6 +61,7 @@ public class KeybindsMenu implements Menu {
             util.renderText(batch, "initialise fluid", Colours.TEXT.get(), 1040, 542.5f, 36, TextAlignment.LEFT); // r3
             util.renderText(batch, "change brush size", Colours.TEXT.get(), 1040, 442.5f, 36, TextAlignment.LEFT); // r4
             util.renderText(batch, "fill", Colours.TEXT.get(), 1040, 342.5f, 36, TextAlignment.LEFT); // r5
+            util.renderText(batch, "render ui", Colours.TEXT.get(), 1040, 242.5f, 36, TextAlignment.LEFT); // r6
 
         util.renderText(batch, (Input.Keys.toString(keybinds.getBindAt(0))+" "+Input.Keys.toString(keybinds.getBindAt(2))+" "+Input.Keys.toString(keybinds.getBindAt(1))+" "+Input.Keys.toString(keybinds.getBindAt(3))).toLowerCase(), Colours.TEXT.get(), 865, 742.5f, 36, TextAlignment.RIGHT); // l1 value
             util.renderText(batch, (Input.Keys.toString(keybinds.getBindAt(4))+" "+Input.Keys.toString(keybinds.getBindAt(5))).toLowerCase(), Colours.TEXT.get(), 865, 642.5f, 36, TextAlignment.RIGHT); // l2 value
@@ -73,6 +75,7 @@ public class KeybindsMenu implements Menu {
             util.renderText(batch, Input.Keys.toString(keybinds.getBindAt(12)).toLowerCase(), Colours.TEXT.get(), 1585, 542.5f, 36, TextAlignment.RIGHT); // r3 value
             util.renderText(batch, ("+ "+Input.Keys.toString(keybinds.getBindAt(14))).toLowerCase(), Colours.TEXT.get(), 1585, 442.5f, 36, TextAlignment.RIGHT); // r4 value
             util.renderText(batch, Input.Keys.toString(keybinds.getBindAt(15)).toLowerCase(), Colours.TEXT.get(), 1585, 342.5f, 36, TextAlignment.RIGHT); // r5 value
+            util.renderText(batch, Input.Keys.toString(keybinds.getBindAt(16)).toLowerCase(), Colours.TEXT.get(), 1585, 242.5f, 36, TextAlignment.RIGHT); // r6 value
 
             util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
             util.renderIcon(batch, keybindsIcon, 57.5f, 57.f);
