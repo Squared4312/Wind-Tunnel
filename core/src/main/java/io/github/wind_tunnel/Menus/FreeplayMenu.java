@@ -50,10 +50,10 @@ public class FreeplayMenu implements Menu {
         sr.begin(ShapeRenderer.ShapeType.Filled);
             cfdSolver.render(sr);
 
-            backButton = util.getHitbox(57.5f, 1022.5f, 75, 75);
-            settingsButton = util.getHitbox(1862.5f, 57.5f, 75, 75);
-
             if (settings.getRenderUI()) {
+                backButton = util.getHitbox(57.5f, 1022.5f, 75, 75);
+                settingsButton = util.getHitbox(1862.5f, 57.5f, 75, 75);
+
                 if (!settings.getSimulationRunning()) {
                     runButton = util.renderRoundedRectangle(sr, Colours.RUN_BUTTON.get(), 835, 62.5f, 200, 75, 16);
                     util.renderRoundedTriangle(sr, Colours.TRIANGLE.get(), 790, 62.5f, 12, 90);
@@ -77,10 +77,10 @@ public class FreeplayMenu implements Menu {
                 util.renderText(batch, "step", Colours.TEXT.get(), 1110, 62.5f, 36, TextAlignment.CENTRE);
                 util.renderIcon(batch, stepIcon, 1035, 62.5f);
                 util.renderText(batch, "(" + (int) settings.getIntersectionPoint().x + ", " + (int) settings.getIntersectionPoint().y + ", " + (int) settings.getIntersectionPoint().z + ")", Colours.TEXT.get(), 57.5f, 57.5f, 36, TextAlignment.LEFT);
-            }
 
-            util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
-            util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
+                util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
+                util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
+            }
         batch.end();
     }
 
@@ -101,13 +101,12 @@ public class FreeplayMenu implements Menu {
                     cfdSolver.doStep();
                 }
             }
-        }
-
-        if (util.isButtonClicked(backButton)) {
-            navigator.back();
-        }
-        if (util.isButtonClicked(settingsButton)) {
-            navigator.open(settingsMenu);
+            if (util.isButtonClicked(backButton)) {
+                navigator.back();
+            }
+            if (util.isButtonClicked(settingsButton)) {
+                navigator.open(settingsMenu);
+            }
         }
     }
 

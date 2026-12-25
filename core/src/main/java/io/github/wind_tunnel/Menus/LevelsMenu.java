@@ -60,10 +60,10 @@ public class LevelsMenu implements Menu {
         sr.begin(ShapeRenderer.ShapeType.Filled);
             cfdSolver.render(sr);
 
-            backButton = util.getHitbox(57.5f, 1022.5f, 75, 75);
-            settingsButton = util.getHitbox(1862.5f, 57.5f, 75, 75);
-
             if (settings.getRenderUI()) {
+                backButton = util.getHitbox(57.5f, 1022.5f, 75, 75);
+                settingsButton = util.getHitbox(1862.5f, 57.5f, 75, 75);
+
                 util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), util.getScreenDimensions().x/2, 1022.5f, 400, 75, 16);
                 levelsButton[0] = util.renderRoundedTriangle(sr, Colours.TRIANGLE.get(), 1125, 1022.5f, 12, 90);
                 levelsButton[1] = util.renderRoundedTriangle(sr, Colours.TRIANGLE.get(), 795, 1022.5f, 12, 270);
@@ -104,10 +104,10 @@ public class LevelsMenu implements Menu {
 
                 barriersTextX = util.renderText(batch, settings.getAvailableBarriers() + "/" + settings.getMaxBarriers(), Colours.TEXT.get(), 685, 1022.5f, 36, TextAlignment.RIGHT); // barriers
                 scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*10)/10d + "%", Colours.TEXT.get(), 1235, 1022.5f, 36, TextAlignment.LEFT); // score
-            }
 
-            util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
-            util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
+                util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
+                util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
+            }
 
             renderTutorial(batch);
         batch.end();
@@ -158,13 +158,12 @@ public class LevelsMenu implements Menu {
                 settings.setPlaceBarriers(false);
                 settings.setRenderLevelTutorial(false);
             }
-        }
-
-        if (util.isButtonClicked(backButton)) {
-            navigator.back();
-        }
-        if (util.isButtonClicked(settingsButton)) {
-            navigator.open(settingsMenu);
+            if (util.isButtonClicked(backButton)) {
+                navigator.back();
+            }
+            if (util.isButtonClicked(settingsButton)) {
+                navigator.open(settingsMenu);
+            }
         }
     }
 
@@ -172,9 +171,10 @@ public class LevelsMenu implements Menu {
     public void onEnter() {
         cfdSolver.initialiseFluid();
         cfdSolver.removeAllBarriers();
-        settings.setSimulationRunning(false);
+        settings.setSimulationRunning(true);
         levels.loadSelectedLevel();
         settings.setLoadedLevel(true);
+        settings.setLevelScore(0);
     }
 
     @Override

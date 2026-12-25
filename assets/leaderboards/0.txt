@@ -1,1 +1,7 @@
 nathan | 90.1 | 0x90 1x12 0x3 1x89
+monkey1 | 10.5 | 0x900 1x12 0x3 1x89
+monkey2 | 30.6 | 0x90 1x120 0x3 1x89
+monkey3 | 80.7 | 0x90 1x12 0x300 1x89
+monkey4 | 1.0 | 0x90 1x120 0x3 1x890
+monkey5 | 57.6 | 0x90 1x1 0x3 1x890
+monkey6 | 67.0 | 0x90 1x120 0x3 1x89

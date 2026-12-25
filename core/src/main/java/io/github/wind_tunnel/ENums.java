@@ -32,6 +32,10 @@ public class ENums {
         STEP_BUTTON(new Color(56/255f, 149/255f, 211/255f, 1f)),
 
         LOCKED_SETTINGS(Color.RED),
+
+        FIRST(Color.GOLD),
+        SECOND(Color.LIGHT_GRAY),
+        THIRD(Color.BROWN),
         ;
 
         private Color color;

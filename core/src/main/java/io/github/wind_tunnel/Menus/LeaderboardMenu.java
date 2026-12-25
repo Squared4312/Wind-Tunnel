@@ -27,9 +27,10 @@ public class LeaderboardMenu implements Menu {
     private ArrayList<String[]> positions = new ArrayList<>(); // [[name, score, solution], [name, score, solution], ...]
     private Integer selectedPosition = null;
     private Rectangle[] positionButtons;
+    private float y;
 
     private boolean[] selectedPositionData;
-    private Vector2 bottomLeft = new Vector2(1064, 398.5f); // 1320-(512/2), 542.5f-(288/2)
+    private Vector2 bottomLeft = new Vector2(1064, 198.5f); // 1320-(512/2), 392.5f-(288/2)-50
 
     private int pageNumber = 1;
     private int totalPages;
@@ -37,6 +38,8 @@ public class LeaderboardMenu implements Menu {
     private int positionsPerPage = 10;
 
     private int levelNumber = 0;
+    private Rectangle[] levelArrows = new Rectangle[2];
+    private int totalLevels;
 
     public LeaderboardMenu() {
         this.util = new MenuUtil();
@@ -52,12 +55,18 @@ public class LeaderboardMenu implements Menu {
     public void render(ShapeRenderer sr, SpriteBatch batch) {
         sr.begin(ShapeRenderer.ShapeType.Filled);
             backButton = util.getHitbox(57.5f, 1022.5f, 75, 75);
-            util.renderRoundedRectangle(sr, ENums.Colours.BUTTON_BG.get(), 600, 467.5f, 600, 625, 16); // leaderboard
+
+            util.renderRoundedRectangle(sr, ENums.Colours.BUTTON_BG.get(), 600, 517.5f, 600, 525, 16); // leaderboard
+            util.renderRoundedRectangle(sr, ENums.Colours.BUTTON_BG.get(), 600, 192.5f, 600, 75, 16); // pages
 
             pageArrows[0] = util.renderRoundedTriangle(sr, ENums.Colours.TRIANGLE.get(), 335, 192.5f, 12, 270); // left arrow
             pageArrows[1] = util.renderRoundedTriangle(sr, ENums.Colours.TRIANGLE.get(), 865, 192.5f, 12, 90); // right arrow
 
-            util.renderRoundedRectangle(sr, ENums.Colours.BUTTON_BG.get(), 1320, 542.5f, 600, 475, 16); // selected position
+            util.renderRoundedRectangle(sr, ENums.Colours.BUTTON_BG.get(), 1320, 742.5f, 600, 75, 16); // levels
+            util.renderRoundedRectangle(sr, ENums.Colours.BUTTON_BG.get(), 1320, 417.5f, 600, 525, 16); // selected position
+
+            levelArrows[0] = util.renderRoundedTriangle(sr, ENums.Colours.TRIANGLE.get(), 1055, 742.5f, 12, 270); // left arrow
+            levelArrows[1] = util.renderRoundedTriangle(sr, ENums.Colours.TRIANGLE.get(), 1585, 742.5f, 12, 90); // right arrow
 
             renderSolution(sr);
         sr.end();
@@ -68,26 +77,29 @@ public class LeaderboardMenu implements Menu {
             positionButtons = new Rectangle[positions.size()];
 
             if (positions.isEmpty()) {
-                util.renderText(batch, "no files found in", ENums.Colours.TEXT.get(), 600, 517.5f, 36, ENums.TextAlignment.CENTRE);
+                util.renderText(batch, "no leaderboard found in", ENums.Colours.TEXT.get(), 600, 517.5f, 36, ENums.TextAlignment.CENTRE);
                 util.renderText(batch, leaderboardManager.getLeaderboardsFolder(), ENums.Colours.TEXT.get(), 600, 467.5f, 36, ENums.TextAlignment.CENTRE);
             } else {
                 for (int count=0; count<positions.size(); count++) {
                     if (Math.floorDiv(count, positionsPerPage) == pageNumber-1) {
-                        util.renderText(batch, "#" + (count+1) + " " + positions.get(count)[0] + " : " + positions.get(count)[1] + "%", ENums.Colours.TEXT.get(), 320, 742.5f-(50*(count-(Math.floorDiv(count, positionsPerPage)*positionsPerPage))), 36, ENums.TextAlignment.LEFT);
+                        y = 742.5f-(50*(count-(Math.floorDiv(count, positionsPerPage)*positionsPerPage)));
+                        util.renderText(batch, "#" + (count+1) + " " + positions.get(count)[0], getPositionColour(count), 320, y, 36, ENums.TextAlignment.LEFT);
+                        util.renderText(batch, positions.get(count)[1] + "%", getPositionColour(count), 880, y, 36, ENums.TextAlignment.RIGHT);
                     }
                     positionButtons[count] = new Rectangle(300, 742.5f-(50*(count-(Math.floorDiv(count, positionsPerPage)*positionsPerPage)))-25, 600, 50);
                 }
-                for (int count=positions.size(); count<positionsPerPage; count++) { // fill the rest of the page with placeholder positions
+                /*for (int count=positions.size(); count<positionsPerPage; count++) { // fill the rest of the page with placeholder positions
                     util.renderText(batch, "#" + (count+1), ENums.Colours.TEXT.get(), 320, 742.5f-(50*(count-(Math.floorDiv(count, positionsPerPage)*positionsPerPage))), 36, ENums.TextAlignment.LEFT);
-                }
+                }*/
             }
 
             if (selectedPosition == null) {
-                util.renderText(batch, "no position selected", ENums.Colours.TEXT.get(), 1320, 542.5f, 36, ENums.TextAlignment.CENTRE);
+                util.renderText(batch, "no position selected", ENums.Colours.TEXT.get(), 1320, 417.5f, 36, ENums.TextAlignment.CENTRE);
             } else {
-                util.renderText(batch, settings.getLevelNameAt(levelNumber) + " - #" + (selectedPosition+1) + " " + positions.get(selectedPosition)[0] + " - " + positions.get(selectedPosition)[1] + "%", ENums.Colours.TEXT.get(), 1320, 742.5f, 36, ENums.TextAlignment.CENTRE);
+                util.renderText(batch, "#" + (selectedPosition+1) + " " + positions.get(selectedPosition)[0] + " - " + positions.get(selectedPosition)[1] + "%", getPositionColour(selectedPosition), 1320, 580, 36, ENums.TextAlignment.CENTRE);
             }
 
+            util.renderText(batch, "level " + (levelNumber+1) + " - " + settings.getLevelNames()[levelNumber], ENums.Colours.TEXT.get(), 1320, 742.5f, 36, ENums.TextAlignment.CENTRE); // levels
             util.renderText(batch, "page " + pageNumber + "/" + totalPages, ENums.Colours.TEXT.get(), 600, 192.5f, 36, ENums.TextAlignment.CENTRE); // pages
 
             util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
@@ -107,6 +119,9 @@ public class LeaderboardMenu implements Menu {
         if (util.isButtonClicked(pageArrows[0]) && pageNumber > 1) {pageNumber -= 1;}
         if (util.isButtonClicked(pageArrows[1]) && pageNumber < totalPages) {pageNumber += 1;}
 
+        if (util.isButtonClicked(levelArrows[0])) {changeLevelNumber(-1);}
+        if (util.isButtonClicked(levelArrows[1])) {changeLevelNumber(1);}
+
         if (util.isButtonClicked(backButton)) {
             navigator.back();
         }
@@ -114,8 +129,9 @@ public class LeaderboardMenu implements Menu {
 
     @Override
     public void onEnter() {
-        positions = leaderboardManager.getAllPositions(levelNumber);
-        totalPages = Math.max(1, (positions.size()+positionsPerPage-1)/positionsPerPage);
+        refreshLeaderboard();
+        totalLevels = settings.getLevelNames().length;
+        levelNumber = 0;
     }
 
     public void selectFile(int position) {
@@ -140,5 +156,40 @@ public class LeaderboardMenu implements Menu {
                 sr.rect(bottomLeft.x + (count%x)*cellSize, bottomLeft.y + (count/x)*cellSize, cellSize, cellSize);
             }
         }
+    }
+
+    public void changeLevelNumber(int change) {
+        if (change == 1) {
+            if (levelNumber == totalLevels-1) {
+                levelNumber = 0;
+            } else {
+                levelNumber += 1;
+            }
+        } else if (change == -1) {
+            if (levelNumber == 0) {
+                levelNumber = totalLevels-1;
+            } else {
+                levelNumber -= 1;
+            }
+        }
+        refreshLeaderboard();
+    }
+
+    public void refreshLeaderboard() {
+        positions = leaderboardManager.getAllPositions(levelNumber);
+        totalPages = Math.max(1, (positions.size()+positionsPerPage-1)/positionsPerPage);
+        selectedPosition = null;
+        selectedPositionData = null;
+    }
+
+    public Color getPositionColour(int position) {
+        if (position == 0) {
+            return ENums.Colours.FIRST.get();
+        } else if (position == 1) {
+            return ENums.Colours.SECOND.get();
+        } else if (position == 2) {
+            return ENums.Colours.THIRD.get();
+        }
+        return ENums.Colours.TEXT.get();
     }
 }

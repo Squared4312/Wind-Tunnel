@@ -17,7 +17,6 @@ public class Leaderboard {
     private Writer fileWriter;
     private String[] contents;
     private String[] lineList;
-    private String[][] RLEbarriers;
 
     private ArrayList<String[]> positions = new ArrayList<>();
     private boolean[] solution;
