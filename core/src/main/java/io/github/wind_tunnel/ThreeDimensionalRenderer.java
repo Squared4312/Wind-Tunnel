@@ -6,13 +6,12 @@ import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.math.Vector4;
 
 public class ThreeDimensionalRenderer {
+    private final Settings settings;
 
-    private Settings settings;
-
-    private Vector3 rotationAngles;
+    private final Vector3 rotationAngles;
     private Vector3 origin;
 
-    private Vector2 screenDimensions;
+    private final Vector2 screenDimensions;
 
     private float sinX;
     private float cosX;
@@ -25,18 +24,18 @@ public class ThreeDimensionalRenderer {
     private float[][] rotationY;
     private float[][] rotationZ;
 
-    private Vector3 translated = new Vector3();
-    private Vector3 rotatedX = new Vector3();
-    private Vector3 rotatedXY = new Vector3();
-    private Vector3 rotatedXYZ = new Vector3();
+    private final Vector3 translated = new Vector3();
+    private final Vector3 rotatedX = new Vector3();
+    private final Vector3 rotatedXY = new Vector3();
+    private final Vector3 rotatedXYZ = new Vector3();
 
-    private Vector2 projectedPoint = new Vector2();
-    private Vector4 pos = new Vector4();
-    private float zFar = 1000f; // max distance the camera can see
-    private float zNear = 0.1f; // min distance the camera can see
-    private float aspectRatio;
+    private final Vector2 projectedPoint = new Vector2();
+    private final Vector4 pos = new Vector4();
+    private final float zFar = 1000f; // max distance the camera can see
+    private final float zNear = 0.1f; // min distance the camera can see
+    private final float aspectRatio;
     private float fovCalculation;
-    private float zNormalisation = zFar/(zFar-zNear);
+    private final float zNormalisation = zFar/(zFar-zNear);
 
     public ThreeDimensionalRenderer() {
         this.settings = Settings.getInstance();

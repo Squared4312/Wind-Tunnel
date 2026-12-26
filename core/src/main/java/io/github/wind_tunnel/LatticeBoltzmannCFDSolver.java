@@ -11,15 +11,15 @@ import io.github.wind_tunnel.ENums.Colours;
 
 public class LatticeBoltzmannCFDSolver {
 
-    private Settings settings;
-    private ThreeDimensionalRenderer renderer;
+    private final Settings settings;
+    private final ThreeDimensionalRenderer renderer;
     private Keybinds keybinds;
 
     private float cellDimensions;
 
     // array of densities named by their relative offset to the cell (in 3D)
     private float[] densities;
-    private int[][] relativeDirections = {
+    private final int[][] relativeDirections = {
         {0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {1, -1, 0}, {-1, 0, 0}, {-1, 1, 0}, {-1, -1, 0}, {0, 1, 0}, {0, -1, 0},
         {0, 0, -1}, {1, 0, -1}, {-1, 0, -1}, {0, 1, -1}, {0, -1, -1}, {0, 0, 1}, {1, 0, 1}, {-1, 0, 1}, {0, 1, 1}, {0, -1, 1}
     };
@@ -44,16 +44,16 @@ public class LatticeBoltzmannCFDSolver {
 
     private Vector3 rotatedPoint = new Vector3();
     private Vector2 screenPos;
-    private Vector2 mouse = new Vector2();
+    private final Vector2 mouse = new Vector2();
     private Vector3 cellPosition = new Vector3();
 
-    private float four9ths = 4/9f;
-    private float one9th = 1/9f;
-    private float one36th = 1/36f;
-    private float one3rd = 1/3f;
-    private float one18th = 1/18f;
+    private final float four9ths = 4/9f;
+    private final float one9th = 1/9f;
+    private final float one36th = 1/36f;
+    private final float one3rd = 1/3f;
+    private final float one18th = 1/18f;
     // D3Q19 weight of each relative direction: 1/3 at origin, 1/18 along an axis, 1/36 along a diagonal
-    private float[] weights3D = {
+    private final float[] weights3D = {
         one3rd, one18th, one36th, one36th, one18th, one36th, one36th, one18th, one18th,
         one18th, one36th, one36th, one36th, one36th, one18th, one36th, one36th, one36th, one36th
     };
@@ -64,7 +64,7 @@ public class LatticeBoltzmannCFDSolver {
 
     private float cellDensity;
     private float oneOverCellDensity;
-    private Vector3 cellVelocity = new Vector3();
+    private final Vector3 cellVelocity = new Vector3();
     private float omega;
     private float vx3;
     private float vy3;
@@ -75,10 +75,10 @@ public class LatticeBoltzmannCFDSolver {
     private float one5vxvxvyvy;
     private float one9thDensity;
     private float one36thDensity;
-    private Vector3 flowVector = new Vector3();
-    private float disturbanceThreshold = 0.1f;
+    private final Vector3 flowVector = new Vector3();
+    private final float disturbanceThreshold = 0.1f;
 
-    private int numOfColours = 600;
+    private final int numOfColours = 600;
     private Color[] colours = new Color[numOfColours];
     private float contrast;
 
@@ -86,16 +86,16 @@ public class LatticeBoltzmannCFDSolver {
     private float[] cellDensities;
 
     private Vector2 tail = new Vector2();
-    private Vector2 head = new Vector2();
+    private final Vector2 head = new Vector2();
     private Vector2 tip = new Vector2();
-    private Vector3 centre = new Vector3();
+    private final Vector3 centre = new Vector3();
 
     private float stepDrag = 0;
     private float drag = 0;
     private float crossSectionArea;
     private float relativeDrag;
 
-    private StringBuilder solution = new StringBuilder();
+    private final StringBuilder solution = new StringBuilder();
 
     private static LatticeBoltzmannCFDSolver instance;
 

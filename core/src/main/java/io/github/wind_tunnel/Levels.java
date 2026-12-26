@@ -4,16 +4,16 @@ import com.badlogic.gdx.math.Vector3;
 import io.github.wind_tunnel.ENums.Solver;
 
 public class Levels {
-    private Settings settings;
-    private LatticeBoltzmannCFDSolver cfdSolver;
-    private ShapeDrawer shapeDrawer;
-    private ImportFile fileImporter;
+    private final Settings settings;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
+    private final ShapeDrawer shapeDrawer;
+    private final ImportFile fileImporter;
 
     private int levelNumber;
-    private String levelsFolder;
+    private final String levelsFolder;
 
     // {index of resolution in settings.getResolutionValues(), 0=2D 1=3D, max barriers}
-    private int[][] levelData = {{2, 0, 100}, {2, 0, 100}, {3, 0, 100}, {3, 0, 100}, {2, 0, 100}, {4, 0, 200}, {2, 0, 100}, {2, 0, 100}, {4, 0, 200}, {4, 0, 200}};
+    private final int[][] levelData = {{2, 0, 100}, {2, 0, 100}, {3, 0, 100}, {3, 0, 100}, {2, 0, 100}, {4, 0, 200}, {2, 0, 100}, {2, 0, 100}, {4, 0, 200}, {4, 0, 200}};
     private int z;
 
     // lockedSettings: resolution, flowspeed, viscosity, plot, brushSize, solver, barrierShapes, clearBarriers, showFlowLines, renderUI, renderSelectedZPlane

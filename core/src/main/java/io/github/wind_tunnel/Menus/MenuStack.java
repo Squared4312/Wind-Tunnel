@@ -1,7 +1,7 @@
 package io.github.wind_tunnel.Menus;
 
 public class MenuStack {
-    private Menu[] stack;
+    private final Menu[] stack;
     private int pointer = 0;
 
     public MenuStack(int length) {

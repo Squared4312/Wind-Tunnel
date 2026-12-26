@@ -9,17 +9,17 @@ import io.github.wind_tunnel.ENums.Solver;
 
 public class ImportFile {
 
-    private Settings settings;
-    private LatticeBoltzmannCFDSolver cfdSolver;
-    private ShapeDrawer shapeDrawer;
+    private final Settings settings;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
+    private final ShapeDrawer shapeDrawer;
 
-    private String modelsFolder = "assets/models/";
-    private String levelsFolder = "assets/levels/";
-    private String presetBarrierFolder = "assets/presets/";
+    private final String modelsFolder = "assets/models/";
+    private final String levelsFolder = "assets/levels/";
+    private final String presetBarrierFolder = "assets/presets/";
 
-    private Vector3 min = new Vector3();
-    private Vector3 max = new Vector3();
-    private Vector3 centre = new Vector3();
+    private final Vector3 min = new Vector3();
+    private final Vector3 max = new Vector3();
+    private final Vector3 centre = new Vector3();
 
     private ArrayList<Vector3> vertices = new ArrayList<>();
     private ArrayList<int[]> faces = new ArrayList<>();
@@ -35,7 +35,6 @@ public class ImportFile {
     private Vector3 vertex1;
     private Vector3 vertex2;
     private Vector3 vertex3;
-
 
     public ImportFile() {
         settings = Settings.getInstance();

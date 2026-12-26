@@ -10,17 +10,18 @@ import java.util.ArrayList;
 import io.github.wind_tunnel.ENums.TextAlignment;
 import io.github.wind_tunnel.ENums.Solver;
 import io.github.wind_tunnel.ENums.Colours;
+import io.github.wind_tunnel.ENums.TextSize;
 
 public class ImportFileMenu implements Menu {
-    private MenuUtil util;
-    private ImportFile fileImporter;
+    private final MenuUtil util;
+    private final ImportFile fileImporter;
 
     private Rectangle backButton;
     private Rectangle importButton;
     private Rectangle cancelButton;
 
-    private Texture backIcon;
-    private Texture importFileIcon;
+    private final Texture backIcon;
+    private final Texture importFileIcon;
 
     private String[] filePaths;
     private Rectangle[] fileButtons;
@@ -29,8 +30,10 @@ public class ImportFileMenu implements Menu {
 
     private int pageNumber = 1;
     private int totalPages;
-    private Rectangle[] pageArrows = new Rectangle[2];
-    private int modelsPerPage = 9;
+    private final Rectangle[] pageArrows = new Rectangle[2];
+    private final int modelsPerPage = 9;
+
+    private float y;
 
     public ImportFileMenu() {
         this.util = new MenuUtil();
@@ -60,35 +63,36 @@ public class ImportFileMenu implements Menu {
         sr.end();
 
         batch.begin();
-            util.renderText(batch, "import a file", Colours.TEXT.get(), util.getScreenDimensions().x/2, 953, 96, TextAlignment.CENTRE);
+            util.renderText(batch, "import a file", Colours.TEXT.get(), util.getScreenDimensions().x/2, 953, TextSize.MENU_TITLE.get(), TextAlignment.CENTRE);
 
             fileButtons = new Rectangle[filePaths.length];
 
             if (filePaths.length == 0) {
-                util.renderText(batch, "no files found in", Colours.TEXT.get(), 600, 517.5f, 36, TextAlignment.CENTRE);
-                util.renderText(batch, fileImporter.getModelsFolder(), Colours.TEXT.get(), 600, 467.5f, 36, TextAlignment.CENTRE);
+                util.renderText(batch, "no files found in", Colours.TEXT.get(), 600, 517.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
+                util.renderText(batch, fileImporter.getModelsFolder(), Colours.TEXT.get(), 600, 467.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
             } else {
                 for (int count=0; count<filePaths.length; count++) {
+                    y = 742.5f-(50*(count-(Math.floorDiv(count, modelsPerPage)*modelsPerPage)));
                     if (Math.floorDiv(count, modelsPerPage) == pageNumber-1) {
-                        util.renderText(batch, fileImporter.getFileNameAndExtension(filePaths[count]), Colours.TEXT.get(), 320, 742.5f-(50*(count-(Math.floorDiv(count, modelsPerPage)*modelsPerPage))), 36, TextAlignment.LEFT);
+                        util.renderText(batch, fileImporter.getFileNameAndExtension(filePaths[count]), Colours.TEXT.get(), 320, y, TextSize.TEXT.get(), TextAlignment.LEFT);
                     }
-                    fileButtons[count] = new Rectangle(300, 742.5f-(50*(count-(Math.floorDiv(count, modelsPerPage)*modelsPerPage)))-25, 600, 50);
+                    fileButtons[count] = new Rectangle(300, y-25, 600, 50);
                 }
             }
 
             if (selectedFile == null) {
-                util.renderText(batch, "no file selected", Colours.TEXT.get(), 1320, 542.5f, 36, TextAlignment.CENTRE);
+                util.renderText(batch, "no file selected", Colours.TEXT.get(), 1320, 542.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
             } else {
-                util.renderText(batch, fileImporter.getFileNameAndExtension(selectedFile), Colours.TEXT.get(), 1320, 742.5f, 36, TextAlignment.CENTRE);
+                util.renderText(batch, fileImporter.getFileNameAndExtension(selectedFile), Colours.TEXT.get(), 1320, 742.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                 for (int count=0; count<selectedFileData.length; count++) {
-                    util.renderText(batch, selectedFileData[count], Colours.TEXT.get(), 1320, 667.5f-(50*count), 36, TextAlignment.CENTRE);
+                    util.renderText(batch, selectedFileData[count], Colours.TEXT.get(), 1320, 667.5f-(50*count), TextSize.TEXT.get(), TextAlignment.CENTRE);
                 }
             }
 
-            util.renderText(batch, "import", Colours.TEXT.get(), 1163.75f, 242.5f, 36, TextAlignment.CENTRE); // import
-            util.renderText(batch, "cancel", Colours.TEXT.get(), 1476.25f, 242.5f, 36, TextAlignment.CENTRE); // cancel
+            util.renderText(batch, "import", Colours.TEXT.get(), 1163.75f, 242.5f, TextSize.TEXT.get(), TextAlignment.CENTRE); // import
+            util.renderText(batch, "cancel", Colours.TEXT.get(), 1476.25f, 242.5f, TextSize.TEXT.get(), TextAlignment.CENTRE); // cancel
 
-            util.renderText(batch, "page " + pageNumber + "/" + totalPages, Colours.TEXT.get(), 600, 242.5f, 36, TextAlignment.CENTRE); // pages
+            util.renderText(batch, "page " + pageNumber + "/" + totalPages, Colours.TEXT.get(), 600, 242.5f, TextSize.TEXT.get(), TextAlignment.CENTRE); // pages
 
             util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
             util.renderIcon(batch, importFileIcon, 57.5f, 57.5f);

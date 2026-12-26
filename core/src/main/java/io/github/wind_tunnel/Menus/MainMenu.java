@@ -7,16 +7,17 @@ import com.badlogic.gdx.math.Rectangle;
 import io.github.wind_tunnel.*;
 import io.github.wind_tunnel.ENums.TextAlignment;
 import io.github.wind_tunnel.ENums.Colours;
+import io.github.wind_tunnel.ENums.TextSize;
 
 public class MainMenu implements Menu {
-    private Settings settings;
-    private MenuUtil util;
+    private final Settings settings;
+    private final MenuUtil util;
 
-    private Menu settingsMenu;
-    private Menu levelsMenu;
-    private Menu freeplayMenu;
-    private Menu aboutMenu;
-    private Menu leaderboardMenu;
+    private final Menu settingsMenu;
+    private final Menu levelsMenu;
+    private final Menu freeplayMenu;
+    private final Menu aboutMenu;
+    private final Menu leaderboardMenu;
 
     private Rectangle quitButton;
     private Rectangle settingsButton;
@@ -25,10 +26,10 @@ public class MainMenu implements Menu {
     private Rectangle aboutButton;
     private Rectangle leaderboardButton;
 
-    private Texture quitIcon;
-    private Texture settingsIcon;
-    private Texture aboutIcon;
-    private Texture leaderboardIcon;
+    private final Texture quitIcon;
+    private final Texture settingsIcon;
+    private final Texture aboutIcon;
+    private final Texture leaderboardIcon;
 
     public MainMenu(Menu settingsMenu, Menu levelsMenu, Menu freeplayMenu, Menu aboutMenu, Menu leaderboardMenu) {
         this.settings = Settings.getInstance();
@@ -58,9 +59,9 @@ public class MainMenu implements Menu {
         sr.end();
 
         batch.begin();
-            util.renderText(batch, "wind tunnel", Colours.TEXT.get(), util.getScreenDimensions().x/2, 880, 128, TextAlignment.CENTRE);
-            util.renderText(batch, "levels", Colours.TEXT.get(), util.getScreenDimensions().x/2, 580, 64, TextAlignment.CENTRE);
-            util.renderText(batch, "freeplay", Colours.TEXT.get(), util.getScreenDimensions().x/2, 380, 64, TextAlignment.CENTRE);
+            util.renderText(batch, "wind tunnel", Colours.TEXT.get(), util.getScreenDimensions().x/2, 880, TextSize.BIG_TITLE.get(), TextAlignment.CENTRE);
+            util.renderText(batch, "levels", Colours.TEXT.get(), util.getScreenDimensions().x/2, 580, TextSize.HEADINGS.get(), TextAlignment.CENTRE);
+            util.renderText(batch, "freeplay", Colours.TEXT.get(), util.getScreenDimensions().x/2, 380, TextSize.HEADINGS.get(), TextAlignment.CENTRE);
             util.renderIcon(batch, quitIcon, 1862.5f, 1022.5f);
             util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
             util.renderIcon(batch, aboutIcon, 57.5f, 57.5f);

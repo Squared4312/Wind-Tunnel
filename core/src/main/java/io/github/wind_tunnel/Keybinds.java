@@ -8,14 +8,14 @@ import io.github.wind_tunnel.ENums.Solver;
 
 public class Keybinds {
 
-    private Settings settings;
-    private LatticeBoltzmannCFDSolver cfdSolver;
-    private ThreeDimensionalRenderer renderer;
+    private final Settings settings;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
+    private final ThreeDimensionalRenderer renderer;
 
     private Vector3 cellPosition = new Vector3();
     private Vector2 mouse = new Vector2();
 
-    private int[] binds = {
+    private final int[] binds = {
         Input.Keys.W, Input.Keys.S, Input.Keys.A, Input.Keys.D, // rotation of the simulation area in 3D, forwards, backwards, left, right
         Input.Keys.UP, Input.Keys.DOWN, // zoom in 3D, zoom in, zoom out
         Input.Keys.SPACE, Input.Keys.RIGHT, // pause/run the simulation, step the simulation (when paused)

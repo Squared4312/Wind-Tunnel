@@ -3,18 +3,17 @@ package io.github.wind_tunnel;
 import com.badlogic.gdx.math.Vector3;
 
 public class ShapeDrawer {
+    private final Settings settings;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
 
-    private Settings settings;
-    private LatticeBoltzmannCFDSolver cfdSolver;
-
-    private Vector3 rayDirection = new Vector3();
+    private final Vector3 rayDirection = new Vector3();
     private double rayDirectionLength;
-    private Vector3 rayUnitStep = new Vector3();
-    private Vector3 check = new Vector3();
-    private Vector3 rayLength = new Vector3();
-    private Vector3 step = new Vector3();
+    private final Vector3 rayUnitStep = new Vector3();
+    private final Vector3 check = new Vector3();
+    private final Vector3 rayLength = new Vector3();
+    private final Vector3 step = new Vector3();
 
-    private Vector3 point = new Vector3();
+    private final Vector3 point = new Vector3();
 
     public ShapeDrawer() {
         settings = Settings.getInstance();

@@ -7,10 +7,10 @@ import java.io.Writer;
 import java.util.ArrayList;
 
 public class Leaderboard {
-    private Settings settings;
-    private Levels levels;
+    private final Settings settings;
+    private final Levels levels;
 
-    private String leaderboardsFolder = "assets/leaderboards/";
+    private final String leaderboardsFolder = "assets/leaderboards/";
 
     private FileHandle file;
     private Writer fileWriter;
@@ -99,5 +99,4 @@ public class Leaderboard {
     }
 
     public String getLeaderboardsFolder() {return this.leaderboardsFolder;}
-    public void setLeaderboardsFolder(String leaderboardsFolder) {this.leaderboardsFolder = leaderboardsFolder;}
 }

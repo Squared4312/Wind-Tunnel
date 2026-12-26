@@ -15,11 +15,11 @@ import io.github.wind_tunnel.ENums.Colours;
 import io.github.wind_tunnel.Settings;
 
 public class MenuUtil {
-    private Settings settings;
+    private final Settings settings;
 
-    private Vector2 screenDimensions;
-    private BitmapFont font;
-    private GlyphLayout layout;
+    private final Vector2 screenDimensions;
+    private final BitmapFont font;
+    private final GlyphLayout layout;
 
     public MenuUtil() {
         this.settings = Settings.getInstance();

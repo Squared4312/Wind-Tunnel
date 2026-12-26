@@ -5,7 +5,7 @@ import io.github.wind_tunnel.ENums.Solver;
 
 public class InputHandler extends InputAdapter {
 
-    private Settings settings;
+    private final Settings settings;
 
     public InputHandler() {
         this.settings = Settings.getInstance();

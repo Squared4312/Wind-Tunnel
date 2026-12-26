@@ -5,7 +5,6 @@ import java.util.Arrays;
 import io.github.wind_tunnel.ENums.Solver;
 
 public class Settings {
-
     private Vector3 resolution;
     private Solver solver;
     private float flowSpeed;
@@ -16,35 +15,35 @@ public class Settings {
     private boolean renderOnlySelectedZPlane;
     private int brushSize;
 
-    private String[] plotValues = {"speed", "x velocity", "y velocity", "density", "curl"};
-    private int[][] resolutionValues = {{32, 18}, {64, 36}, {128, 72}, {256, 144}, {512, 288}, {1024, 576}}; // keep the 16:9 aspect ratio
+    private final String[] plotValues = {"speed", "x velocity", "y velocity", "density", "curl"};
+    private final int[][] resolutionValues = {{32, 18}, {64, 36}, {128, 72}, {256, 144}, {512, 288}, {1024, 576}}; // keep the 16:9 aspect ratio
 
     private boolean simulationRunning = false;
     private boolean placeBarriers = false;
 
     private Vector3 rotationAngles;
     private int cameraDistance;
-    private int fov;
-    private Vector3 origin;
+    private final int fov = 95;
+    private final Vector3 origin = new Vector3(0, 0, 0);
 
     private int selectedZPlane;
     private Vector3 intersectionPoint;
 
     private boolean loadedLevel = false;
     private Integer levelNumber = 1;
-    private boolean[] lockedSettings = new boolean[12]; // resolution, flowspeed, viscosity, plot, brushSize, solver, barrierShapes, clearBarriers, showFlowLines, renderUI, renderSelectedZPlane, importFileMenu
+    private final boolean[] lockedSettings = new boolean[12]; // resolution, flowspeed, viscosity, plot, brushSize, solver, barrierShapes, clearBarriers, showFlowLines, renderUI, renderSelectedZPlane, importFileMenu
     private boolean[] fixedBarriers;
     private int availableBarriers = 0; // number of barriers left to use
     private int maxBarriers = 0; // total number of barriers allowed
     private float levelScore = 0;
-    private String[] levelNames = {"line", "circle", "airfoil", "pizza slice", "apple", "car" ,"stick man", ":)", "hello world", "troll face"}; // , "cube"
+    private final String[] levelNames = {"line", "circle", "airfoil", "pizza slice", "apple", "car" ,"stick man", ":)", "hello world", "troll face"}; // , "cube"
 
     private boolean renderLevelTutorial = true;
     private boolean renderSubmitScore = false;
     private String username = "";
 
     private Solver oldSolver;
-    private int max3DResolution = 256;
+    private final int max3DResolution = 256;
 
     private int numOfCells;
 
@@ -74,8 +73,6 @@ public class Settings {
 
         this.rotationAngles = new Vector3(0, 0, 0);
         this.cameraDistance = 100;
-        this.fov = 95;
-        this.origin = new Vector3(0, 0, 0);
         this.selectedZPlane = 0;
         this.intersectionPoint = new Vector3(0, 0, 0);
 
@@ -156,7 +153,6 @@ public class Settings {
     public void updateNumOfCells() {this.numOfCells = (int) (this.resolution.x*this.resolution.y*this.resolution.z);}
 
     public Vector3 getOrigin() {return this.origin;}
-    public void setOrigin(Vector3 origin) {this.origin = origin;}
 
     public int getSelectedZPlane() {return this.selectedZPlane;}
     public void setSelectedZPlane(int selectedZPlane) {this.selectedZPlane = selectedZPlane;}
@@ -174,7 +170,6 @@ public class Settings {
 
     public String getLevelNameAt(int index) {return this.levelNames[index];}
     public String[] getLevelNames() {return this.levelNames;}
-    public void setLevelNames(String[] levelNames) {this.levelNames = levelNames;}
 
     public float getLevelScore() {return this.levelScore;}
     public void setLevelScore(float levelScore) {this.levelScore = levelScore;}
@@ -222,7 +217,6 @@ public class Settings {
     public void setCameraDistance(int cameraDistance) {if (cameraDistance > 0) {this.cameraDistance = cameraDistance;}}
 
     public int getFov() {return this.fov;}
-    public void setFov(int fov) {this.fov = fov;}
 
     public Vector3 getRotationAngles() {return this.rotationAngles;}
     public void setRotationAngles(Vector3 angles) {this.rotationAngles = angles;}
@@ -259,10 +253,8 @@ public class Settings {
     public void setShowFlowLines(boolean showFlowLines) {this.showFlowLines = showFlowLines;}
 
     public String[] getPlotValues() {return this.plotValues;}
-    public void setPlotValues(String[] plotValues) {this.plotValues = plotValues;}
 
     public int[][] getResolutionValues() {return this.resolutionValues;}
-    public void setResolutionValues(int[][] resolutionValues) {this.resolutionValues = resolutionValues;}
 
     public boolean getPlaceBarriers() {return this.placeBarriers;}
     public void setPlaceBarriers(boolean placeBarriers) {this.placeBarriers = placeBarriers;}

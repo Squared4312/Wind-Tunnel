@@ -4,9 +4,9 @@ import com.badlogic.gdx.Gdx;
 import io.github.wind_tunnel.Settings;
 
 public class MenuNavigator {
-    private Settings settings;
+    private final Settings settings;
 
-    private MenuStack menuHistory = new MenuStack(25);
+    private final MenuStack menuHistory = new MenuStack(25);
     private Menu currentMenu;
 
     public MenuNavigator(Menu startMenu) {

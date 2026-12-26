@@ -7,25 +7,25 @@ import com.badlogic.gdx.math.Rectangle;
 import io.github.wind_tunnel.*;
 import io.github.wind_tunnel.ENums.TextAlignment;
 import io.github.wind_tunnel.ENums.Colours;
+import io.github.wind_tunnel.ENums.TextSize;
 
 public class FreeplayMenu implements Menu {
-    private MenuUtil util;
-    private LatticeBoltzmannCFDSolver cfdSolver;
-    private Settings settings;
+    private final MenuUtil util;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
+    private final Settings settings;
 
-    private Menu settingsMenu;
+    private final Menu settingsMenu;
 
     private Rectangle backButton;
     private Rectangle settingsButton;
-
     private Rectangle runButton;
     private Rectangle pauseButton;
     private Rectangle stepButton;
 
-    private Texture backIcon;
-    private Texture settingsIcon;
-    private Texture pauseIcon;
-    private Texture stepIcon;
+    private final Texture backIcon;
+    private final Texture settingsIcon;
+    private final Texture pauseIcon;
+    private final Texture stepIcon;
 
     public FreeplayMenu(Menu settingsMenu) {
         this.util = new MenuUtil();
@@ -69,14 +69,14 @@ public class FreeplayMenu implements Menu {
         batch.begin();
             if (settings.getRenderUI()) {
                 if (!settings.getSimulationRunning()) {
-                    util.renderText(batch, "run", Colours.TEXT.get(), 857.5f, 62.5f, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, "run", Colours.TEXT.get(), 857.5f, 62.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                 } else {
-                    util.renderText(batch, "pause", Colours.TEXT.get(), 852.5f, 62.5f, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, "pause", Colours.TEXT.get(), 852.5f, 62.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                     util.renderIcon(batch, pauseIcon, 770, 62.5f);
                 }
-                util.renderText(batch, "step", Colours.TEXT.get(), 1110, 62.5f, 36, TextAlignment.CENTRE);
+                util.renderText(batch, "step", Colours.TEXT.get(), 1110, 62.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                 util.renderIcon(batch, stepIcon, 1035, 62.5f);
-                util.renderText(batch, "(" + (int) settings.getIntersectionPoint().x + ", " + (int) settings.getIntersectionPoint().y + ", " + (int) settings.getIntersectionPoint().z + ")", Colours.TEXT.get(), 57.5f, 57.5f, 36, TextAlignment.LEFT);
+                util.renderText(batch, "(" + (int) settings.getIntersectionPoint().x + ", " + (int) settings.getIntersectionPoint().y + ", " + (int) settings.getIntersectionPoint().z + ")", Colours.TEXT.get(), 57.5f, 57.5f, TextSize.TEXT.get(), TextAlignment.LEFT);
 
                 util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
                 util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);

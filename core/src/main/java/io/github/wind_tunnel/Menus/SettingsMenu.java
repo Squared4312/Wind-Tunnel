@@ -10,49 +10,50 @@ import java.text.DecimalFormat;
 import io.github.wind_tunnel.ENums.TextAlignment;
 import io.github.wind_tunnel.ENums.Colours;
 import io.github.wind_tunnel.ENums.Solver;
+import io.github.wind_tunnel.ENums.TextSize;
 
 public class SettingsMenu implements Menu {
-    private Settings settings;
-    private MenuUtil util;
-    private LatticeBoltzmannCFDSolver cfdSolver;
-    private DecimalFormat decimalFormat;
-    private ImportFile fileImporter;
+    private final Settings settings;
+    private final MenuUtil util;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
+    private final DecimalFormat decimalFormat;
+    private final ImportFile fileImporter;
 
-    private Menu keybindsMenu;
-    private Menu importFileMenu;
+    private final Menu keybindsMenu;
+    private final Menu importFileMenu;
 
     private Rectangle backButton;
     private Rectangle keybindsButton;
     private Rectangle importFileButton;
 
-    private Rectangle[] resolutionButtons = new Rectangle[2];
+    private final Rectangle[] resolutionButtons = new Rectangle[2];
     private float resolutionTextX = 0;
-    private Rectangle[] solverButtons = new Rectangle[2];
+    private final Rectangle[] solverButtons = new Rectangle[2];
     private float solverTextX = 0;
-    private Rectangle[] flowSpeedButtons = new Rectangle[2];
-    private Rectangle[] viscosityButtons = new Rectangle[2];
-    private Rectangle[] plotButtons = new Rectangle[2];
+    private final Rectangle[] flowSpeedButtons = new Rectangle[2];
+    private final Rectangle[] viscosityButtons = new Rectangle[2];
+    private final Rectangle[] plotButtons = new Rectangle[2];
     private float plotTextX = 0;
 
     private Rectangle barrierShapesButton;
     private boolean renderDropdown = false;
-    private String[] barrierShapeValues = {"short_line", "long_line", "diagonal", "shallow_diagonal", "small_circle", "large_circle", "line_with_spoiler", "circle_with_spoiler", "right_angle", "wedge", "airfoil"};
-    private Rectangle[] barrierShapesDropdownButtons = new Rectangle[barrierShapeValues.length];
+    private final String[] barrierShapeValues = {"short_line", "long_line", "diagonal", "shallow_diagonal", "small_circle", "large_circle", "line_with_spoiler", "circle_with_spoiler", "right_angle", "wedge", "airfoil"};
+    private final Rectangle[] barrierShapesDropdownButtons = new Rectangle[barrierShapeValues.length];
 
-    private Rectangle[] buttons = new Rectangle[12];
+    private final Rectangle[] buttons = new Rectangle[12];
     private Rectangle clearBarrierButton;
     private Rectangle showFlowlinesButton;
     private Rectangle renderUIButton;
     private Rectangle renderOnlySelectedZPlaneButton;
-    private Rectangle[] brushSizeButtons = new Rectangle[2];
+    private final Rectangle[] brushSizeButtons = new Rectangle[2];
     private float brushSizeTextX = 0;
 
-    private Texture backIcon;
-    private Texture settingsIcon;
-    private Texture keybindsIcon;
-    private Texture importFileIcon;
-    private Texture checkBoxTrue;
-    private Texture checkBoxFalse;
+    private final Texture backIcon;
+    private final Texture settingsIcon;
+    private final Texture keybindsIcon;
+    private final Texture importFileIcon;
+    private final Texture checkBoxTrue;
+    private final Texture checkBoxFalse;
 
     private String resolutionZValue;
 
@@ -132,22 +133,22 @@ public class SettingsMenu implements Menu {
         sr.end();
 
         batch.begin();
-            util.renderText(batch, "settings", Colours.TEXT.get(), util.getScreenDimensions().x/2, 953, 96, TextAlignment.CENTRE);
+            util.renderText(batch, "settings", Colours.TEXT.get(), util.getScreenDimensions().x/2, 953, TextSize.MENU_TITLE.get(), TextAlignment.CENTRE);
 
-            util.renderText(batch, "resolution", Colours.TEXT.get(), 320, 742.5f, 36, TextAlignment.LEFT); // l1
-            util.renderText(batch, "flow speed", Colours.TEXT.get(), 320, 642.5f, 36, TextAlignment.LEFT); // l2
-            util.renderText(batch, "viscosity", Colours.TEXT.get(), 320, 542.5f, 36, TextAlignment.LEFT); // l3
-            util.renderText(batch, "plot", Colours.TEXT.get(), 320, 442.5f, 36, TextAlignment.LEFT); // l4
-            util.renderText(batch, "brush size", Colours.TEXT.get(), 320, 342.5f, 36, TextAlignment.LEFT); // l5
+            util.renderText(batch, "resolution", Colours.TEXT.get(), 320, 742.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // l1
+            util.renderText(batch, "flow speed", Colours.TEXT.get(), 320, 642.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // l2
+            util.renderText(batch, "viscosity", Colours.TEXT.get(), 320, 542.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // l3
+            util.renderText(batch, "plot", Colours.TEXT.get(), 320, 442.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // l4
+            util.renderText(batch, "brush size", Colours.TEXT.get(), 320, 342.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // l5
 
-            util.renderText(batch, "solver", Colours.TEXT.get(), 1040, 742.5f, 36, TextAlignment.LEFT); // r1
-            util.renderText(batch, "barrier shapes", Colours.TEXT.get(), 1040, 642.5f, 36, TextAlignment.LEFT); // r2
+            util.renderText(batch, "solver", Colours.TEXT.get(), 1040, 742.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // r1
+            util.renderText(batch, "barrier shapes", Colours.TEXT.get(), 1040, 642.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // r2
             if (!renderDropdown) {
-                util.renderText(batch, "clear barriers", Colours.TEXT.get(), 1040, 542.5f, 36, TextAlignment.LEFT); // r3
-                util.renderText(batch, "show flowlines", Colours.TEXT.get(), 1040, 442.5f, 36, TextAlignment.LEFT); // r4
-                util.renderText(batch, "render ui", Colours.TEXT.get(), 1040, 342.5f, 36, TextAlignment.LEFT); // r5
+                util.renderText(batch, "clear barriers", Colours.TEXT.get(), 1040, 542.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // r3
+                util.renderText(batch, "show flowlines", Colours.TEXT.get(), 1040, 442.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // r4
+                util.renderText(batch, "render ui", Colours.TEXT.get(), 1040, 342.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // r5
                 if (settings.getSolver().equals(Solver.THREE_D)) {
-                    util.renderText(batch, "only render selected plane", Colours.TEXT.get(), 1040, 242.5f, 36, TextAlignment.LEFT); // r6
+                    util.renderText(batch, "only render selected plane", Colours.TEXT.get(), 1040, 242.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // r6
                 }
             }
 
@@ -158,20 +159,20 @@ public class SettingsMenu implements Menu {
                 resolutionZValue = "x" + (int) settings.getResolution().z;
             }
 
-            resolutionTextX = util.renderText(batch, (int) settings.getResolution().x + "x" + (int) settings.getResolution().y + resolutionZValue, Colours.TEXT.get(), 825, 742.5f, 36, TextAlignment.RIGHT); // l1 value
-            util.renderText(batch, decimalFormat.format(settings.getFlowSpeed()), Colours.TEXT.get(), 765, 642.5f, 36, TextAlignment.CENTRE); // l2 value
-            util.renderText(batch, decimalFormat.format(settings.getViscosity()), Colours.TEXT.get(), 765, 542.5f, 36, TextAlignment.CENTRE); // l3 value
-            plotTextX = util.renderText(batch, settings.getPlotName(), Colours.TEXT.get(), 825, 442.5f, 36, TextAlignment.RIGHT); // l4 value
-            brushSizeTextX = util.renderText(batch, "" + settings.getBrushSize(), Colours.TEXT.get(), 825, 342.5f, 36, TextAlignment.RIGHT); // l5 value
+            resolutionTextX = util.renderText(batch, (int) settings.getResolution().x + "x" + (int) settings.getResolution().y + resolutionZValue, Colours.TEXT.get(), 825, 742.5f, TextSize.TEXT.get(), TextAlignment.RIGHT); // l1 value
+            util.renderText(batch, decimalFormat.format(settings.getFlowSpeed()), Colours.TEXT.get(), 765, 642.5f, TextSize.TEXT.get(), TextAlignment.CENTRE); // l2 value
+            util.renderText(batch, decimalFormat.format(settings.getViscosity()), Colours.TEXT.get(), 765, 542.5f, TextSize.TEXT.get(), TextAlignment.CENTRE); // l3 value
+            plotTextX = util.renderText(batch, settings.getPlotName(), Colours.TEXT.get(), 825, 442.5f, TextSize.TEXT.get(), TextAlignment.RIGHT); // l4 value
+            brushSizeTextX = util.renderText(batch, "" + settings.getBrushSize(), Colours.TEXT.get(), 825, 342.5f, TextSize.TEXT.get(), TextAlignment.RIGHT); // l5 value
 
             String solverName = "uh oh, no solver";
             if (settings.getSolver().equals(Solver.TWO_D)) {solverName = "2D LBM";}
             else if (settings.getSolver().equals(Solver.THREE_D)) {solverName = "3D LBM";}
-            solverTextX = util.renderText(batch, solverName, Colours.TEXT.get(), 1545, 742.5f, 36, TextAlignment.RIGHT); // r1 value
+            solverTextX = util.renderText(batch, solverName, Colours.TEXT.get(), 1545, 742.5f, TextSize.TEXT.get(), TextAlignment.RIGHT); // r1 value
 
             if (renderDropdown) {
                 for (int count=0; count<barrierShapeValues.length; count++) {
-                    util.renderText(batch, barrierShapeValues[count], Colours.TEXT.get(), 1040, 580-(50*count), 36, TextAlignment.LEFT);
+                    util.renderText(batch, barrierShapeValues[count], Colours.TEXT.get(), 1040, 580-(50*count), TextSize.TEXT.get(), TextAlignment.LEFT);
                     barrierShapesDropdownButtons[count] = new Rectangle(1020, 580-(50*count)-25, 600, 50);
                 }
             }

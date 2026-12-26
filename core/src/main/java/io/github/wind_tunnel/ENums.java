@@ -14,6 +14,18 @@ public class ENums {
         CENTRE
     }
 
+    public enum TextSize {
+        BIG_TITLE(128),
+        MENU_TITLE(96),
+        HEADINGS(64),
+        TEXT(32),
+        ;
+
+        private final int size;
+        TextSize(int size) {this.size = size;}
+        public int get() {return size;}
+    }
+
     public enum Colours {
         FIXED_2D_BARRIER(Color.BLACK),
         FIXED_3D_BARRIER(Color.GRAY),
@@ -38,7 +50,7 @@ public class ENums {
         THIRD(Color.BROWN),
         ;
 
-        private Color color;
+        private final Color color;
         Colours(Color color) {this.color = color;}
         public Color get() {return color;}
     }

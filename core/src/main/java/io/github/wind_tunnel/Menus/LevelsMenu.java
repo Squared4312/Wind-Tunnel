@@ -7,20 +7,21 @@ import com.badlogic.gdx.math.Rectangle;
 import io.github.wind_tunnel.*;
 import io.github.wind_tunnel.ENums.TextAlignment;
 import io.github.wind_tunnel.ENums.Colours;
+import io.github.wind_tunnel.ENums.TextSize;
 
 public class LevelsMenu implements Menu {
-    private MenuUtil util;
-    private Settings settings;
-    private LatticeBoltzmannCFDSolver cfdSolver;
-    private Levels levels;
-    private Leaderboard leaderboardManager;
+    private final MenuUtil util;
+    private final Settings settings;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
+    private final Levels levels;
+    private final Leaderboard leaderboardManager;
 
-    private Menu settingsMenu;
+    private final Menu settingsMenu;
 
     private Rectangle backButton;
     private Rectangle settingsButton;
 
-    private Rectangle[] levelsButton = new Rectangle[2];
+    private final Rectangle[] levelsButton = new Rectangle[2];
     private Rectangle runButton;
     private Rectangle pauseButton;
     private Rectangle stepButton;
@@ -28,11 +29,11 @@ public class LevelsMenu implements Menu {
     private Rectangle renderSubmitScoreButton;
     private Rectangle submitScoreButton;
 
-    private Texture backIcon;
-    private Texture settingsIcon;
-    private Texture pauseIcon;
-    private Texture stepIcon;
-    private Texture smallCloseIcon;
+    private final Texture backIcon;
+    private final Texture settingsIcon;
+    private final Texture pauseIcon;
+    private final Texture stepIcon;
+    private final Texture smallCloseIcon;
 
     private float barriersTextX = 0;
     private float scoreTextX = 0;
@@ -102,28 +103,28 @@ public class LevelsMenu implements Menu {
 
         batch.begin();
             if (settings.getRenderUI()) {
-                util.renderText(batch, settings.getLevelNameAt(settings.getLevelNumber()-1), Colours.TEXT.get(), util.getScreenDimensions().x/2, 1022.5f, 36, TextAlignment.CENTRE);
+                util.renderText(batch, settings.getLevelNameAt(settings.getLevelNumber()-1), Colours.TEXT.get(), util.getScreenDimensions().x/2, 1022.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
 
                 if (!settings.getSimulationRunning()) {
-                    util.renderText(batch, "run", Colours.TEXT.get(), 857.5f, 62.5f, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, "run", Colours.TEXT.get(), 857.5f, 62.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                 } else {
-                    util.renderText(batch, "pause", Colours.TEXT.get(), 852.5f, 62.5f, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, "pause", Colours.TEXT.get(), 852.5f, 62.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                     util.renderIcon(batch, pauseIcon, 770, 62.5f);
                 }
-                util.renderText(batch, "step", Colours.TEXT.get(), 1110, 62.5f, 36, TextAlignment.CENTRE);
+                util.renderText(batch, "step", Colours.TEXT.get(), 1110, 62.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                 util.renderIcon(batch, stepIcon, 1035, 62.5f);
-                util.renderText(batch, "(" + (int) settings.getIntersectionPoint().x + ", " + (int) settings.getIntersectionPoint().y + ", " + (int) settings.getIntersectionPoint().z + ")", Colours.TEXT.get(), 57.5f, 57.5f, 36, TextAlignment.LEFT);
+                util.renderText(batch, "(" + (int) settings.getIntersectionPoint().x + ", " + (int) settings.getIntersectionPoint().y + ", " + (int) settings.getIntersectionPoint().z + ")", Colours.TEXT.get(), 57.5f, 57.5f, TextSize.TEXT.get(), TextAlignment.LEFT);
 
-                barriersTextX = util.renderText(batch, settings.getAvailableBarriers() + "/" + settings.getMaxBarriers(), Colours.TEXT.get(), 685, 1022.5f, 36, TextAlignment.RIGHT); // barriers
-                scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*10)/10d + "%", Colours.TEXT.get(), 1235, 1022.5f, 36, TextAlignment.LEFT); // score
+                barriersTextX = util.renderText(batch, settings.getAvailableBarriers() + "/" + settings.getMaxBarriers(), Colours.TEXT.get(), 685, 1022.5f, TextSize.TEXT.get(), TextAlignment.RIGHT); // barriers
+                scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*10)/10d + "%", Colours.TEXT.get(), 1235, 1022.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // score
 
                 if (!settings.getRenderSubmitScore()) {
-                    util.renderText(batch, "submit", Colours.TEXT.get(), 1800, 1022.5f, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, "submit", Colours.TEXT.get(), 1800, 1022.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                 } else {
-                    util.renderText(batch, "submit your solution", Colours.TEXT.get(), 960, 715, 64, TextAlignment.CENTRE);
-                    util.renderText(batch, "input your name", Colours.TEXT.get(), 960, 640, 36, TextAlignment.CENTRE);
-                    util.renderText(batch, settings.getUsername(), Colours.TEXT.get(), 960, 590, 36, TextAlignment.CENTRE);
-                    util.renderText(batch, "submit", Colours.TEXT.get(), 960, 485, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, "submit your solution", Colours.TEXT.get(), 960, 715, TextSize.HEADINGS.get(), TextAlignment.CENTRE);
+                    util.renderText(batch, "input your name", Colours.TEXT.get(), 960, 640, TextSize.TEXT.get(), TextAlignment.CENTRE);
+                    util.renderText(batch, settings.getUsername(), Colours.TEXT.get(), 960, 590, TextSize.TEXT.get(), TextAlignment.CENTRE);
+                    util.renderText(batch, "submit", Colours.TEXT.get(), 960, 485, TextSize.TEXT.get(), TextAlignment.CENTRE);
                     util.renderIcon(batch, smallCloseIcon, 1515, 745);
                 }
 
@@ -140,12 +141,12 @@ public class LevelsMenu implements Menu {
 
         util.renderIcon(batch, smallCloseIcon, 1515, 745);
 
-        util.renderText(batch, "levels information", Colours.TEXT.get(), 960, 715, 64, TextAlignment.CENTRE);
-        util.renderText(batch, "goal: add barriers around the shape to reduce its drag", Colours.TEXT.get(), 960, 640, 36, TextAlignment.CENTRE); // goal
-        util.renderText(batch, "left: barriers you have left / total barriers", Colours.TEXT.get(), 960, 590, 36, TextAlignment.CENTRE); // barriers explanation
-        util.renderText(batch, "middle: scroll left, level name, scroll right", Colours.TEXT.get(), 960, 540, 36, TextAlignment.CENTRE); // level selection explanation
-        util.renderText(batch, "right: your score, where less drag means a higher score", Colours.TEXT.get(), 960, 490, 36, TextAlignment.CENTRE); // score explanation 1
-        util.renderText(batch, "100% means no drag, and near 0% is like hitting a wall", Colours.TEXT.get(), 960, 440, 36, TextAlignment.CENTRE); // score explanation 2
+        util.renderText(batch, "levels information", Colours.TEXT.get(), 960, 715, TextSize.HEADINGS.get(), TextAlignment.CENTRE);
+        util.renderText(batch, "goal: add barriers around the shape to reduce its drag", Colours.TEXT.get(), 960, 640, TextSize.TEXT.get(), TextAlignment.CENTRE); // goal
+        util.renderText(batch, "left: barriers you have left / total barriers", Colours.TEXT.get(), 960, 590, TextSize.TEXT.get(), TextAlignment.CENTRE); // barriers explanation
+        util.renderText(batch, "middle: scroll left, level name, scroll right", Colours.TEXT.get(), 960, 540, TextSize.TEXT.get(), TextAlignment.CENTRE); // level selection explanation
+        util.renderText(batch, "right: your score, where less drag means a higher score", Colours.TEXT.get(), 960, 490, TextSize.TEXT.get(), TextAlignment.CENTRE); // score explanation 1
+        util.renderText(batch, "100% means no drag, and near 0% is like hitting a wall", Colours.TEXT.get(), 960, 440, TextSize.TEXT.get(), TextAlignment.CENTRE); // score explanation 2
     }
 
     @Override
