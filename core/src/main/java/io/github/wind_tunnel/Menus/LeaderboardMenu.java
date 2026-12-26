@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import io.github.wind_tunnel.LatticeBoltzmannCFDSolver;
 import io.github.wind_tunnel.Leaderboard;
 import io.github.wind_tunnel.Levels;
 import io.github.wind_tunnel.Settings;
@@ -18,8 +19,11 @@ import java.util.ArrayList;
 public class LeaderboardMenu implements Menu {
     private final MenuUtil util;
     private final Settings settings;
+    private final LatticeBoltzmannCFDSolver cfdSolver;
     private final Leaderboard leaderboardManager;
     private final Levels levels;
+
+    private final Menu levelsMenu;
 
     private Rectangle backButton;
 
@@ -32,7 +36,8 @@ public class LeaderboardMenu implements Menu {
     private float y;
 
     private boolean[] selectedPositionData;
-    private final Vector2 bottomLeft = new Vector2(1064, 198.5f); // 1320-(512/2), 392.5f-(288/2)-50
+    private final Vector2 solutionCentre = new Vector2(1320, 444);
+    private Rectangle loadSolutionButton;
 
     private int pageNumber = 1;
     private int totalPages;
@@ -43,11 +48,14 @@ public class LeaderboardMenu implements Menu {
     private final Rectangle[] levelArrows = new Rectangle[2];
     private int totalLevels;
 
-    public LeaderboardMenu() {
+    public LeaderboardMenu(Menu levelsMenu) {
         this.util = new MenuUtil();
         this.settings = Settings.getInstance();
+        this.cfdSolver = LatticeBoltzmannCFDSolver.getInstance();
         this.leaderboardManager = new Leaderboard();
         this.levels = new Levels();
+
+        this.levelsMenu = levelsMenu;
 
         this.backIcon = util.loadIcon("back");
         this.leaderboardIcon = util.loadIcon("leaderboard");
@@ -65,7 +73,11 @@ public class LeaderboardMenu implements Menu {
             pageArrows[1] = util.renderRoundedTriangle(sr, Colours.TRIANGLE.get(), 865, 192.5f, 12, 90); // right arrow
 
             util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 742.5f, 600, 75, 16); // levels
-            util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 417.5f, 600, 525, 16); // selected position
+            util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 467.5f, 600, 425, 16); // selected position
+
+            if (selectedPosition != null) {
+                loadSolutionButton = util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1320, 192.5f, 600, 75, 16); // load solution
+            }
 
             levelArrows[0] = util.renderRoundedTriangle(sr, Colours.TRIANGLE.get(), 1055, 742.5f, 12, 270); // left arrow
             levelArrows[1] = util.renderRoundedTriangle(sr, Colours.TRIANGLE.get(), 1585, 742.5f, 12, 90); // right arrow
@@ -88,17 +100,15 @@ public class LeaderboardMenu implements Menu {
                         util.renderText(batch, "#" + (count+1) + " " + positions.get(count)[0], getPositionColour(count), 320, y, TextSize.TEXT.get(), TextAlignment.LEFT);
                         util.renderText(batch, positions.get(count)[1] + "%", getPositionColour(count), 880, y, TextSize.TEXT.get(), TextAlignment.RIGHT);
                     }
-                    positionButtons[count] = new Rectangle(300, 742.5f-(50*(count-(Math.floorDiv(count, positionsPerPage)*positionsPerPage)))-25, 600, 50);
+                    positionButtons[count] = new Rectangle(300, y-25, 600, 50);
                 }
-                /*for (int count=positions.size(); count<positionsPerPage; count++) { // fill the rest of the page with placeholder positions
-                    util.renderText(batch, "#" + (count+1), Colours.TEXT.get(), 320, 742.5f-(50*(count-(Math.floorDiv(count, positionsPerPage)*positionsPerPage))), TextSize.TEXT.get(), TextAlignment.LEFT);
-                }*/
             }
 
             if (selectedPosition == null) {
-                util.renderText(batch, "no position selected", Colours.TEXT.get(), 1320, 417.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
+                util.renderText(batch, "no position selected", Colours.TEXT.get(), 1320, 467.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
             } else {
-                util.renderText(batch, "#" + (selectedPosition+1) + " " + positions.get(selectedPosition)[0] + " - " + positions.get(selectedPosition)[1] + "%", getPositionColour(selectedPosition), 1320, 580, TextSize.TEXT.get(), TextAlignment.CENTRE);
+                util.renderText(batch, "#" + (selectedPosition+1) + " " + positions.get(selectedPosition)[0] + " - " + positions.get(selectedPosition)[1] + "%", getPositionColour(selectedPosition), 1320, 634, TextSize.TEXT.get(), TextAlignment.CENTRE);
+                util.renderText(batch, "load solution", Colours.TEXT.get(), 1320, 192.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
             }
 
             util.renderText(batch, "level " + (levelNumber+1) + " - " + settings.getLevelNames()[levelNumber], Colours.TEXT.get(), 1320, 742.5f, TextSize.TEXT.get(), TextAlignment.CENTRE); // levels
@@ -124,6 +134,17 @@ public class LeaderboardMenu implements Menu {
         if (util.isButtonClicked(levelArrows[0])) {changeLevelNumber(-1);}
         if (util.isButtonClicked(levelArrows[1])) {changeLevelNumber(1);}
 
+        if (selectedPosition != null && util.isButtonClicked(loadSolutionButton)) { // load selected solution
+            settings.setLevelNumber(levelNumber+1);
+            navigator.back();
+            navigator.open(levelsMenu);
+            for (int index=0; index<selectedPositionData.length; index++) {
+                if (selectedPositionData[index]) {
+                    cfdSolver.addBarrier(index, false);
+                }
+            }
+        }
+
         if (util.isButtonClicked(backButton)) {
             navigator.back();
         }
@@ -139,7 +160,7 @@ public class LeaderboardMenu implements Menu {
     public void selectFile(int position) {
         // get all the data about the selectedPosition when it's selected, not every frame
         selectedPosition = position;
-        selectedPositionData = leaderboardManager.loadSolution(levelNumber, position);
+        selectedPositionData = leaderboardManager.getSolution(levelNumber, position);
     }
 
     public void renderSolution(ShapeRenderer sr) {
@@ -147,15 +168,15 @@ public class LeaderboardMenu implements Menu {
 
         int x = levels.getLevelResolution(levelNumber)[0];
         int y = levels.getLevelResolution(levelNumber)[1];
-        float cellSize = Math.min(512f/x, 475f/y); // scale to fit inside
+        float cellSize = Math.min(512f/x, 288f/y); // scale to fit inside
 
         sr.setColor(Color.BLACK);
-        sr.rect(bottomLeft.x, bottomLeft.y, x*cellSize, y*cellSize);
+        sr.rect(solutionCentre.x-(512/2f), solutionCentre.y-(288/2f), x*cellSize, y*cellSize);
 
         sr.setColor(Color.WHITE);
         for (int count=0; count<selectedPositionData.length && count<x*y; count++) {
             if (selectedPositionData[count]) {
-                sr.rect(bottomLeft.x + (count%x)*cellSize, bottomLeft.y + (count/x)*cellSize, cellSize, cellSize);
+                sr.rect(solutionCentre.x-(512/2f) + (count%x)*cellSize, solutionCentre.y-(288/2f) + (count/x)*cellSize, cellSize, cellSize);
             }
         }
     }

@@ -62,7 +62,6 @@ public class LevelsMenu implements Menu {
 
         if (settings.getSimulationRunning()) {
             cfdSolver.doStep();
-            cfdSolver.calculateDragScore();
         }
 
         sr.begin(ShapeRenderer.ShapeType.Filled);
@@ -119,8 +118,7 @@ public class LevelsMenu implements Menu {
                 util.renderText(batch, "(" + (int) settings.getIntersectionPoint().x + ", " + (int) settings.getIntersectionPoint().y + ", " + (int) settings.getIntersectionPoint().z + ")", Colours.TEXT.get(), 57.5f, 57.5f, TextSize.TEXT.get(), TextAlignment.LEFT);
 
                 barriersTextX = util.renderText(batch, settings.getAvailableBarriers() + "/" + settings.getMaxBarriers(), Colours.TEXT.get(), 685, 1022.5f, TextSize.TEXT.get(), TextAlignment.RIGHT); // barriers
-                scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*10)/10d + "%", Colours.TEXT.get(), 1235, 1022.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // score
-
+                scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*100)/100d + "%", Colours.TEXT.get(), 1235, 1022.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // score
 
                 if (!settings.getRenderSubmitScore()) {
                     util.renderText(batch, "submit", Colours.TEXT.get(), 1800, 1022.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);

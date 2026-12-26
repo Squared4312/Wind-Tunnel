@@ -188,6 +188,7 @@ public class LatticeBoltzmannCFDSolver {
         stream();
         bounce();
         settings.addToStepSinceReset(1);
+        calculateDragScore();
     }
 
     public void collide() {

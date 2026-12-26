@@ -24,7 +24,8 @@ public class Main extends ApplicationAdapter {
 
         // this shows what menus can be reached by others
         Menu settingsMenu = new SettingsMenu(new KeybindsMenu(), new ImportFileMenu());
-        Menu mainMenu = new MainMenu(settingsMenu, new LevelsMenu(settingsMenu), new FreeplayMenu(settingsMenu), new AboutMenu(), new LeaderboardMenu());
+        Menu levelsMenu = new LevelsMenu(settingsMenu);
+        Menu mainMenu = new MainMenu(settingsMenu, levelsMenu, new FreeplayMenu(settingsMenu), new AboutMenu(), new LeaderboardMenu(levelsMenu));
         navigator = new MenuNavigator(mainMenu);
 
         keybinds = Keybinds.getInstance();

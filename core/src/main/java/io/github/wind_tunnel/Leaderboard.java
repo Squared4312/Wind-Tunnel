@@ -26,7 +26,7 @@ public class Leaderboard {
         levels = new Levels();
     }
 
-    public boolean[] loadSolution(int levelNumber, int position) {
+    public boolean[] getSolution(int levelNumber, int position) {
         solution = new boolean[levels.getLevelNumOfCells(levelNumber)];
         positions = getAllPositions(levelNumber);
         if (position < 0 || position >= positions.size()) {return solution;}
@@ -89,7 +89,7 @@ public class Leaderboard {
     public void add(String solutionRLE) {
         try {
             fileWriter = new FileWriter(leaderboardsFolder + (settings.getLevelNumber()-1) + ".txt", true);
-            fileWriter.append(settings.getUsername()).append(" | ").append(String.valueOf(Math.round(settings.getLevelScore()*10)/10d)).append(" | ").append(solutionRLE);
+            fileWriter.append(settings.getUsername()).append(" | ").append(String.valueOf(Math.round(settings.getLevelScore()*100)/100d)).append(" | ").append(solutionRLE);
             fileWriter.write(System.lineSeparator());
             fileWriter.flush();
             fileWriter.close();
