@@ -33,7 +33,7 @@ public class Levels {
         if (levelData[levelNumber-1][1] == 0) { // 2D
             z = 1;
         } else {
-            z = settings.getResolutionValues()[levelData[levelNumber-1][1]][1];
+            z = settings.getResolutionValues()[levelData[levelNumber-1][0]][1];
         }
         settings.setResolution(new Vector3(settings.getResolutionValues()[levelData[levelNumber-1][0]][0], settings.getResolutionValues()[levelData[levelNumber-1][0]][1], z));
 
@@ -113,7 +113,7 @@ public class Levels {
 
     public int getLevelNumOfCells(int number) {
         if (levelData[number][1] == 0) {z = 1;}
-        else {z = settings.getResolutionValues()[levelData[levelNumber-1][1]][1];}
+        else {z = settings.getResolutionValues()[levelData[number][0]][1];}
         return settings.getResolutionValues()[levelData[number][0]][0] * settings.getResolutionValues()[levelData[number][0]][1] * z;
     }
 }

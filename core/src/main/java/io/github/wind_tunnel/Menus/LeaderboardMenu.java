@@ -131,9 +131,9 @@ public class LeaderboardMenu implements Menu {
 
     @Override
     public void onEnter() {
+        levelNumber = 0;
         refreshLeaderboard();
         totalLevels = settings.getLevelNames().length;
-        levelNumber = 0;
     }
 
     public void selectFile(int position) {
@@ -182,6 +182,7 @@ public class LeaderboardMenu implements Menu {
         totalPages = Math.max(1, (positions.size()+positionsPerPage-1)/positionsPerPage);
         selectedPosition = null;
         selectedPositionData = null;
+        pageNumber = 1;
     }
 
     public Color getPositionColour(int position) {

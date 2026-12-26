@@ -1,5 +1,6 @@
 package io.github.wind_tunnel.Menus;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -37,6 +38,8 @@ public class LevelsMenu implements Menu {
 
     private float barriersTextX = 0;
     private float scoreTextX = 0;
+
+    private final int submitCooldown = 2000; // measured in steps of the simulation
 
     public LevelsMenu(Menu settingsMenu) {
         this.util = new MenuUtil();
@@ -118,6 +121,7 @@ public class LevelsMenu implements Menu {
                 barriersTextX = util.renderText(batch, settings.getAvailableBarriers() + "/" + settings.getMaxBarriers(), Colours.TEXT.get(), 685, 1022.5f, TextSize.TEXT.get(), TextAlignment.RIGHT); // barriers
                 scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*10)/10d + "%", Colours.TEXT.get(), 1235, 1022.5f, TextSize.TEXT.get(), TextAlignment.LEFT); // score
 
+
                 if (!settings.getRenderSubmitScore()) {
                     util.renderText(batch, "submit", Colours.TEXT.get(), 1800, 1022.5f, TextSize.TEXT.get(), TextAlignment.CENTRE);
                 } else {
@@ -127,6 +131,9 @@ public class LevelsMenu implements Menu {
                     util.renderText(batch, "submit", Colours.TEXT.get(), 960, 485, TextSize.TEXT.get(), TextAlignment.CENTRE);
                     util.renderIcon(batch, smallCloseIcon, 1515, 745);
                 }
+                if (settings.getStepsSinceReset() < submitCooldown) { // still on cooldown - button is locked so render time left
+                    util.renderText(batch, (submitCooldown-settings.getStepsSinceReset())/Gdx.graphics.getDisplayMode().refreshRate + "s left", Colours.LOCKED_SETTINGS.get(), 1800, 1022.5f-25, TextSize.SMALL_TEXT.get(), TextAlignment.CENTRE);
+                }
 
                 util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
                 util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
@@ -134,6 +141,14 @@ public class LevelsMenu implements Menu {
 
             renderTutorial(batch);
         batch.end();
+
+        if (settings.getRenderUI() && !settings.getRenderSubmitScore() &&settings.getStepsSinceReset() < submitCooldown) { // render a cross over the button to show it is locked for the cooldown
+            sr.begin(ShapeRenderer.ShapeType.Filled);
+                sr.setColor(Colours.LOCKED_SETTINGS.get());
+                sr.rectLine(renderSubmitScoreButton.x, renderSubmitScoreButton.y, renderSubmitScoreButton.x+renderSubmitScoreButton.width, renderSubmitScoreButton.y+renderSubmitScoreButton.height, 4); // bl -> tr
+                sr.rectLine(renderSubmitScoreButton.x, renderSubmitScoreButton.y+renderSubmitScoreButton.height, renderSubmitScoreButton.x+renderSubmitScoreButton.width, renderSubmitScoreButton.y, 4); // tl -> br
+            sr.end();
+        }
     }
 
     public void renderTutorial(SpriteBatch batch) {
@@ -177,16 +192,16 @@ public class LevelsMenu implements Menu {
                     cfdSolver.doStep();
                 }
             }
-            if (util.isButtonClicked(closeTutorialButton)) {
+            if (settings.getRenderLevelTutorial() && util.isButtonClicked(closeTutorialButton)) {
                 settings.setPlaceBarriers(false);
                 settings.setRenderLevelTutorial(false);
             }
-            if (!settings.getRenderLevelTutorial() && util.isButtonClicked(renderSubmitScoreButton)) {
+            if ((settings.getRenderSubmitScore() || settings.getStepsSinceReset() >= submitCooldown) && !settings.getRenderLevelTutorial() && util.isButtonClicked(renderSubmitScoreButton)) {
                 settings.setPlaceBarriers(false);
                 settings.setRenderSubmitScore(!settings.getRenderSubmitScore());
                 settings.setSimulationRunning(!settings.getRenderSubmitScore());
             }
-            if (settings.getRenderSubmitScore() && util.isButtonClicked(submitScoreButton) && !settings.getUsername().isEmpty()) {
+            if (settings.getStepsSinceReset() >= submitCooldown && settings.getRenderSubmitScore() && util.isButtonClicked(submitScoreButton) && !settings.getUsername().isEmpty()) {
                 leaderboardManager.add(cfdSolver.getLevelSolutionUsingRLE());
                 settings.setPlaceBarriers(false);
                 settings.setRenderSubmitScore(!settings.getRenderSubmitScore());
@@ -222,6 +237,7 @@ public class LevelsMenu implements Menu {
     public void onExit() {
         settings.setLoadedLevel(false);
         cfdSolver.removeAllBarriers();
+        settings.setRenderSubmitScore(false);
     }
 
     public void changeLevelNumber(int change) {
@@ -239,5 +255,6 @@ public class LevelsMenu implements Menu {
             }
         }
         settings.setLevelScore(0);
+        settings.setStepsSinceReset(0);
     }
 }

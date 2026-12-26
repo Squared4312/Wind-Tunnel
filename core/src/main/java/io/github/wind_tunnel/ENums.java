@@ -19,6 +19,7 @@ public class ENums {
         MENU_TITLE(96),
         HEADINGS(64),
         TEXT(32),
+        SMALL_TEXT(16),
         ;
 
         private final int size;

@@ -36,6 +36,8 @@ public class ImportFile {
     private Vector3 vertex2;
     private Vector3 vertex3;
 
+    private final Vector3 imageResolution = new Vector3();
+
     public ImportFile() {
         settings = Settings.getInstance();
         cfdSolver = LatticeBoltzmannCFDSolver.getInstance();
@@ -61,10 +63,14 @@ public class ImportFile {
     }
 
     public boolean placeModel(String filePath, Vector3 resolution, Solver solver, boolean scaleToResolution, boolean fixedBarrier, boolean fill) {
+        if (solver.equals(Solver.TWO_D) && !verifyBitmap(filePath, resolution)) { // verify the bitmap is the correct size before loading
+            return false;
+        }
         oldResolution = settings.getResolution();
         cfdSolver.removeAllBarriers();
         settings.setSolver(solver);
         settings.setResolution(resolution);
+        settings.changeBrushSizeAndCameraDistanceAndSelectedZPlane();
         settings.setOldSolver(solver);
         cfdSolver.initialiseFluid();
         if (solver.equals(Solver.TWO_D)) {
@@ -78,6 +84,7 @@ public class ImportFile {
         }
         if (scaleToResolution && oldResolution != settings.getResolution()) {
             settings.setResolution(new Vector3(oldResolution.x, oldResolution.y, z));
+            settings.changeBrushSizeAndCameraDistanceAndSelectedZPlane();
             cfdSolver.initialiseFluid();
         }
         return true;
@@ -88,11 +95,6 @@ public class ImportFile {
         if (!file.exists()) {return;}
 
         image = new Pixmap(file);
-        if (image.getWidth() > settings.getResolution().x || image.getHeight() > settings.getResolution().y || settings.getResolution().z != 1) { // too big
-            image.dispose();
-            return;
-        }
-
         for (int x=0; x<image.getWidth(); x++) {
             for (int y=0; y<image.getHeight(); y++) {
                 int colour = image.getPixel(x, image.getHeight()-y-1);
@@ -106,6 +108,16 @@ public class ImportFile {
         if (fill) {
             cfdSolver.fillEnclosedShapes(0, false, fixedBarrier);
         }
+    }
+
+    public boolean verifyBitmap(String filePath, Vector3 resolution) {
+        file = Gdx.files.internal(filePath);
+        if (!file.exists()) {return false;}
+
+        image = new Pixmap(file);
+        boolean valid = image.getWidth() <= resolution.x && image.getHeight() <= resolution.y && resolution.z == 1; // valid
+        image.dispose();
+        return valid;
     }
 
     public void loadOBJModel(String filePath, boolean fixedBarrier, boolean fill) {
@@ -256,16 +268,18 @@ public class ImportFile {
     }
 
     public String[] getAllFilePaths() {
-        FileHandle[] modelFiles = Gdx.files.internal(modelsFolder).list();
-        FileHandle[] levelFiles = Gdx.files.internal(levelsFolder).list();
-        String[] filePaths = new String[modelFiles.length+levelFiles.length];
-        for (int count=0; count<modelFiles.length; count++) { // model files
-            filePaths[count] = modelFiles[count].path();
+        ArrayList<String> filePaths = new ArrayList<>();
+        addModelFiles(modelsFolder, filePaths);
+        addModelFiles(levelsFolder, filePaths);
+        return filePaths.toArray(new String[0]);
+    }
+
+    private void addModelFiles(String folder, ArrayList<String> filePaths) {
+        for (FileHandle modelFile : Gdx.files.internal(folder).list()) {
+            if (!modelFile.isDirectory() && getModelType(modelFile.path()) != null) { // if it isn't a directory (folder) and is a .obj or .bmp
+                filePaths.add(modelFile.path());
+            }
         }
-        for (int count=modelFiles.length; count<modelFiles.length+levelFiles.length; count++) { // level files
-            filePaths[count] = levelFiles[count-modelFiles.length].path();
-        }
-        return filePaths;
     }
 
     public String getFileNameAndExtension(String filePath) {
@@ -316,14 +330,22 @@ public class ImportFile {
     }
 
     public Vector3 getModelResolution(String filePath) {
+        imageResolution.x = 0;
+        imageResolution.y = 0;
+        imageResolution.z = 0;
+
         file = Gdx.files.internal(filePath);
-        if (!file.exists()) {return new Vector3(0, 0, 0);}
+        if (!file.exists()) {return imageResolution;}
 
         if (file.extension().equals("bmp")) { // 2D file
             image = new Pixmap(file);
-            return new Vector3(image.getWidth(), image.getHeight(), 0);
+            imageResolution.x = image.getWidth();
+            imageResolution.y = image.getHeight();
+            imageResolution.z = 0;
+            image.dispose();
+            return imageResolution;
         }
-        return new Vector3(0, 0, 0);
+        return imageResolution;
     }
 
     public String getModelsFolder() {return this.modelsFolder;}

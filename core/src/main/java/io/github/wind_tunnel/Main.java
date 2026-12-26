@@ -39,7 +39,9 @@ public class Main extends ApplicationAdapter {
             Gdx.graphics.setTitle("Wind Tunnel FPS: " + shownFps + "/" + Gdx.graphics.getDisplayMode().refreshRate);
         }
 
-        keybinds.checkForKeyPresses();
+        if (navigator.getCurrentMenu() instanceof FreeplayMenu || navigator.getCurrentMenu() instanceof LevelsMenu || navigator.getCurrentMenu() instanceof SettingsMenu) {
+            keybinds.checkForKeyPresses();
+        }
 
         navigator.getCurrentMenu().checkIfButtonsClicked(navigator);
         navigator.getCurrentMenu().render(sr, batch);

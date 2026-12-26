@@ -94,9 +94,13 @@ public class Keybinds {
             if (settings.getSolver().equals(Solver.THREE_D)) {
                 cellPosition = renderer.getIntersectionBetweenPlaneAnd(mouse);
                 if (cellPosition == null) {return;}
+                cellPosition.x = Math.round(cellPosition.x+settings.getResolution().x/2);
+                cellPosition.y = Math.round(cellPosition.y+settings.getResolution().y/2);
+                cellPosition.z = Math.round(cellPosition.z+settings.getResolution().z/2);
             } else {
-                cellPosition.x = Math.round(((mouse.x-(cfdSolver.getCellDimensions()/2f))/1920)*settings.getResolution().x);
-                cellPosition.y = Math.round(((mouse.y-(cfdSolver.getCellDimensions()/2f))/1080)*settings.getResolution().y);
+                if (cellPosition == null) {cellPosition = new Vector3();}
+                cellPosition.x = Math.round(((mouse.x-(cfdSolver.getCellDimensions()/2f))/Gdx.graphics.getWidth())*settings.getResolution().x);
+                cellPosition.y = Math.round(((mouse.y-(cfdSolver.getCellDimensions()/2f))/Gdx.graphics.getHeight())*settings.getResolution().y);
                 cellPosition.z = 0;
             }
             cfdSolver.fillEnclosedShapes(cfdSolver.cellIndexAt((int) cellPosition.x, (int) cellPosition.y, (int) cellPosition.z), true, false);
@@ -108,5 +112,4 @@ public class Keybinds {
 
     public int[] getBinds() {return this.binds;}
     public int getBindAt(int index) {return this.binds[index];}
-    public void setBindsAt(int index, int key) {this.binds[index] = key;}
 }

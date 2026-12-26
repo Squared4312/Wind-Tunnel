@@ -41,6 +41,7 @@ public class Settings {
     private boolean renderLevelTutorial = true;
     private boolean renderSubmitScore = false;
     private String username = "";
+    private int stepsSinceReset = 0;
 
     private Solver oldSolver;
     private final int max3DResolution = 256;
@@ -138,6 +139,10 @@ public class Settings {
         this.cameraDistance =  25*(int) Math.pow(2, index); // 25* 2^index -> 25, 50, 100, 200, 400, 800
         this.selectedZPlane = Math.max(1, (int) (this.resolution.z/2));
     }
+
+    public int getStepsSinceReset() {return this.stepsSinceReset;}
+    public void setStepsSinceReset(int stepsSinceReset) {this.stepsSinceReset = stepsSinceReset;}
+    public void addToStepSinceReset(int amount) {this.stepsSinceReset += amount;}
 
     public String getUsername() {return this.username;}
     public void setUsername(String username) {this.username = username;}

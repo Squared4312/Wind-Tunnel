@@ -25,7 +25,7 @@ public class InputHandler extends InputAdapter {
         if (settings.getRenderSubmitScore()) {
             if (character == '\b' && !settings.getUsername().isEmpty()) { // backspace
                 settings.setUsername(settings.getUsername().substring(0, settings.getUsername().length()-1));
-            } else if ((!Character.isISOControl(character) && character != '|' && settings.getUsername().length() <= 12)) {
+            } else if ((!Character.isISOControl(character) && character != '|' && settings.getUsername().length() < 12)) {
                 settings.setUsername(settings.getUsername()+character);
             }
             return true;

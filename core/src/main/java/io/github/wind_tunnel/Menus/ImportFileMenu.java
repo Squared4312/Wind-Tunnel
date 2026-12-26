@@ -130,6 +130,8 @@ public class ImportFileMenu implements Menu {
     public void onEnter() {
         filePaths = fileImporter.getAllFilePaths();
         totalPages = Math.max(1, (filePaths.length+modelsPerPage-1)/modelsPerPage);
+        selectedFile = null;
+        pageNumber = 1;
     }
 
     public void selectFile(String filePath) {

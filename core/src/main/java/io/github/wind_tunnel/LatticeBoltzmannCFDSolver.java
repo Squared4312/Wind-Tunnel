@@ -138,16 +138,14 @@ public class LatticeBoltzmannCFDSolver {
         this.drag = 0;
 
         if (v != settings.getFlowSpeed()) {
-            v = settings.getFlowSpeed();
-            one15vv = 1-1.5f*v*v;
-            one3v3vv = 1+3*v+3*v*v;
-            one_3v3vv = 1-3*v+3*v*v;
+            recalculateEquilibriumTerms();
         }
 
         for (int index=0; index<numOfCells; index++) {
             initialiseCell(index*neighbours);
         }
         zeroBarriers();
+        settings.setStepsSinceReset(0);
     }
 
     public void initialiseCell(int index) {
@@ -189,6 +187,7 @@ public class LatticeBoltzmannCFDSolver {
         collide();
         stream();
         bounce();
+        settings.addToStepSinceReset(1);
     }
 
     public void collide() {
@@ -206,6 +205,7 @@ public class LatticeBoltzmannCFDSolver {
             // calculate the cell's x and y average velocity for calculating colours and relaxation time
             cellVelocity.x = densities[index+1]+densities[index+2]+densities[index+3]-densities[index+4]-densities[index+5]-densities[index+6];
             cellVelocity.y = densities[index+2]-densities[index+3]+densities[index+5]-densities[index+6]+densities[index+7]-densities[index+8];
+            cellVelocity.z = 0;
 
             if (neighbours == 19) {
                 cellVelocity.x += densities[index+10]+densities[index+15]-densities[index+11]-densities[index+16];
@@ -296,7 +296,7 @@ public class LatticeBoltzmannCFDSolver {
             }
 
             // set the left, right, top and bottom cells to be in equilibrium (aka inject new fluid)
-            v = settings.getFlowSpeed();
+            recalculateEquilibriumTerms();
 
             for (int y=0; y<simulationY-1; y++) {
                 index = densitiesCellIndexAt(0, y, 0);
@@ -372,19 +372,19 @@ public class LatticeBoltzmannCFDSolver {
                 one_3v3vv = 1-3*v+3*v*v;
             }
             // x == 0 and x == simulationX-1
-            for (int z=0; z<simulationZ-1; z++) {
-                for (int y=0; y<simulationY-1; y++) {
+            for (int z=0; z<simulationZ; z++) {
+                for (int y=0; y<simulationY; y++) {
                     initialiseCell(densitiesCellIndexAt(0, y, z)); // inlet (left) (directions pointing into the grid)
                     initialiseCell(densitiesCellIndexAt(simulationX-1, y, z)); // outlet (right) (directions pointing into the grid)
                 }
             }
             // y == 0 and y == simulationY-1 and z == 0 and z == simulationZ-1
-            for (int x=0; x<simulationX-1; x++) {
-                for (int z=0; z<simulationZ-1; z++) {
+            for (int x=0; x<simulationX; x++) {
+                for (int z=0; z<simulationZ; z++) {
                     initialiseCell(densitiesCellIndexAt(x, simulationY-1, z)); // top
                     initialiseCell(densitiesCellIndexAt(x, 0, z)); // bottom
                 }
-                for (int y=0; y<simulationY-1; y++) {
+                for (int y=0; y<simulationY; y++) {
                     initialiseCell(densitiesCellIndexAt(x, y, 0)); // front
                     initialiseCell(densitiesCellIndexAt(x, y, simulationZ-1)); // back
                 }
@@ -450,9 +450,10 @@ public class LatticeBoltzmannCFDSolver {
         contrast = 1/(3*settings.getFlowSpeed());
         renderer.preCalculateRotationMatrices();
 
-        if (settings.getRenderOnlySelectedZPlane()) {
+        if (neighbours == 19 && settings.getRenderOnlySelectedZPlane()) {
             for (int x=0; x<simulationX; x++) {
                 for (int y=0; y<simulationY; y++) {
+                    sr.setColor(getColour(x, y, settings.getSelectedZPlane()));
                     rotatedPoint = renderer.rotate(x-(simulationX/2f), y-(simulationY/2f), settings.getSelectedZPlane()-(simulationZ/2f));
                     screenPos = renderer.pointProjection(rotatedPoint);
                     if (screenPos == null) {continue;}
@@ -472,17 +473,7 @@ public class LatticeBoltzmannCFDSolver {
                     }
                 }
 
-                if (settings.getLoadedLevel() && settings.getFixedBarrierAt(index)) {
-                    if (neighbours == 9) {
-                        sr.setColor(Colours.FIXED_2D_BARRIER.get());
-                    } else {
-                        sr.setColor(Colours.FIXED_3D_BARRIER.get());
-                    }
-                } else if (isBarrier(index)) {
-                    sr.setColor(Colours.BARRIER.get());
-                } else {
-                    sr.setColor(colours[calculateColourIndex(x, y, z)]); // calculates colour based on plotMode
-                }
+                sr.setColor(getColour(x, y, z));
                 if (neighbours == 9) {
                     sr.rect(x*cellDimensions, y*cellDimensions, cellDimensions, cellDimensions);
                 } else {
@@ -498,18 +489,25 @@ public class LatticeBoltzmannCFDSolver {
         }
     }
 
+    public void recalculateEquilibriumTerms() {
+        v = settings.getFlowSpeed();
+        one15vv = 1-1.5f*v*v;
+        one3v3vv = 1+3*v+3*v*v;
+        one_3v3vv = 1-3*v+3*v*v;
+    }
+
     public void drawBarriers() {
         keybinds = Keybinds.getInstance();
 
         mouse.x = Gdx.input.getX();
         mouse.y = Gdx.graphics.getHeight()-Gdx.input.getY();
-        if (!settings.getPlaceBarriers() && !settings.getRenderSubmitScore() && !settings.getRenderLevelTutorial()) {
+        if (!settings.getPlaceBarriers() && !settings.getRenderSubmitScore() && !(settings.getLoadedLevel() && settings.getRenderLevelTutorial())) {
             if (!Gdx.input.isButtonPressed(keybinds.getBindAt(9)) && !Gdx.input.isButtonPressed(keybinds.getBindAt(10))) {
                 settings.setPlaceBarriers(true);
             }
         }
         if (neighbours == 9) {
-            cellPosition.set(Math.round(((mouse.x-(cellDimensions/2f))/1920)*simulationX), Math.round(((mouse.y-(cellDimensions/2f))/1080)*simulationY), 0);
+            cellPosition.set(Math.round(((mouse.x-(cellDimensions/2f))/Gdx.graphics.getWidth())*simulationX), Math.round(((mouse.y-(cellDimensions/2f))/Gdx.graphics.getHeight())*simulationY), 0);
             settings.setIntersectionPoint(cellPosition);
 
             if (settings.getPlaceBarriers() && !(cellPosition.x <= 0 || cellPosition.x >= simulationX-1 || cellPosition.y <= 0 || cellPosition.y >= simulationY-1)) {
@@ -521,10 +519,10 @@ public class LatticeBoltzmannCFDSolver {
                 }
             }
         } else { // 3D
-            cellPosition = renderer.getIntersectionBetweenPlaneAnd(mouse); // gets intersection point between selected plane and ray from mouse
-            if (cellPosition == null) { // ray (almost) parallel to the plane
-                return;
-            }
+            Vector3 intersection = renderer.getIntersectionBetweenPlaneAnd(mouse); // gets intersection point between selected plane and ray from mouse
+            if (intersection == null) {return;} // ray (almost) parallel to the plane
+            cellPosition.set(intersection);
+
             cellPosition.x = Math.round(cellPosition.x+simulationX/2f);
             cellPosition.y = Math.round(cellPosition.y+simulationY/2f);
             cellPosition.z = Math.round(cellPosition.z+simulationZ/2f);
@@ -676,8 +674,9 @@ public class LatticeBoltzmannCFDSolver {
                     centre.set(x-simulationX/2f, y-simulationY/2f, z-simulationZ/2f);
 
                     rotatedPoint = renderer.rotate(centre.x-flowVector.x/2, centre.y-flowVector.y/2, centre.z-flowVector.z/2);
-                    tail = renderer.pointProjection(rotatedPoint);
-                    if (tail == null) {continue;}
+                    Vector2 tailCopy = renderer.pointProjection(rotatedPoint);
+                    if (tailCopy == null) {continue;}
+                    tail = new Vector2(tailCopy);
 
                     rotatedPoint = renderer.rotate(centre.x+flowVector.x/2, centre.y+flowVector.y/2, centre.z+flowVector.z/2);
                     tip = renderer.pointProjection(rotatedPoint);
@@ -759,7 +758,7 @@ public class LatticeBoltzmannCFDSolver {
                     return;
                 }
             }
-            if (settings.getSolver().equals(Solver.THREE_D) && (adjacent[4] == -1 || adjacent[5] == -1)) {
+            if (insideShape && settings.getSolver().equals(Solver.THREE_D) && (adjacent[4] == -1 || adjacent[5] == -1)) {
                 return;
             }
 
@@ -785,6 +784,7 @@ public class LatticeBoltzmannCFDSolver {
     }
 
     public String getLevelSolutionUsingRLE() {
+        solution.setLength(0);
         int count = 0;
         for (int index=0; index<barriers.length; index++) {
             count += 1;
@@ -803,6 +803,20 @@ public class LatticeBoltzmannCFDSolver {
             }
         }
         return solution.toString();
+    }
+
+    public Color getColour(int x, int y, int z) {
+        index = cellIndexAt(x, y, z);
+        if (settings.getLoadedLevel() && settings.getFixedBarrierAt(index)) {
+            if (neighbours == 9) {
+                return Colours.FIXED_2D_BARRIER.get();
+            } else {
+                return Colours.FIXED_3D_BARRIER.get();
+            }
+        } else if (isBarrier(index)) {
+            return Colours.BARRIER.get();
+        }
+        return colours[calculateColourIndex(x, y, z)]; // calculates colour based on plotMode
     }
 
     public Color[] calculateColours() {
@@ -899,10 +913,18 @@ public class LatticeBoltzmannCFDSolver {
                 if (settings.getLoadedLevel()) {
                     if (settings.getAvailableBarriers() > 0) {
                         settings.setAvailableBarriers(settings.getAvailableBarriers()-1);
+                        cellAverageVelocities[index*3] = 0;
+                        cellAverageVelocities[index*3+1] = 0;
+                        cellAverageVelocities[index*3+2] = 0;
                         barriers[index] = true;
+                        settings.setStepsSinceReset(0);
                     }
                 } else {
+                    cellAverageVelocities[index*3] = 0;
+                    cellAverageVelocities[index*3+1] = 0;
+                    cellAverageVelocities[index*3+2] = 0;
                     barriers[index] = true;
+                    settings.setStepsSinceReset(0);
                 }
                 if (fixedBarrier) {settings.addFixedBarrier(index);}
             }
@@ -910,6 +932,7 @@ public class LatticeBoltzmannCFDSolver {
     }
 
     public void removeBarrier(int index) {
+        settings.setStepsSinceReset(0);
         if (settings.getLoadedLevel()) {
             if (!settings.getFixedBarrierAt(index)) {
                 settings.setAvailableBarriers(settings.getAvailableBarriers()+1);
@@ -923,6 +946,7 @@ public class LatticeBoltzmannCFDSolver {
     }
 
     public void removeAllBarriers() {
+        settings.setStepsSinceReset(0);
         for (int index=0; index<numOfCells; index++) {
             if (isBarrier(index)) {
                 removeBarrier(index);

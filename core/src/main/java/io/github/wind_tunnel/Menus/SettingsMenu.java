@@ -217,14 +217,14 @@ public class SettingsMenu implements Menu {
         if (!settings.getLockedSettingAt(5) && util.isButtonClicked(solverButtons[0])) {settings.changeSolver();}
         if (!settings.getLockedSettingAt(5) && util.isButtonClicked(solverButtons[1])) {settings.changeSolver();}
 
-        if (!settings.getLockedSettingAt(1) && util.isButtonClicked(flowSpeedButtons[0]) && settings.getFlowSpeed() < 0.120) {settings.setFlowSpeed(settings.getFlowSpeed()+0.005f); settings.setFlowSpeed(Math.round(settings.getFlowSpeed()*1000)/1000f);}
-        if (!settings.getLockedSettingAt(1) && util.isButtonClicked(flowSpeedButtons[1]) && settings.getFlowSpeed() > 0.025) {settings.setFlowSpeed(settings.getFlowSpeed()-0.005f); settings.setFlowSpeed(Math.round(settings.getFlowSpeed()*1000)/1000f);}
+        if (!settings.getLockedSettingAt(1) && util.isButtonClicked(flowSpeedButtons[0]) && settings.getFlowSpeed() < 0.120f) {settings.setFlowSpeed(settings.getFlowSpeed()+0.005f); settings.setFlowSpeed(Math.round(settings.getFlowSpeed()*1000)/1000f);}
+        if (!settings.getLockedSettingAt(1) && util.isButtonClicked(flowSpeedButtons[1]) && settings.getFlowSpeed() > 0.025f) {settings.setFlowSpeed(settings.getFlowSpeed()-0.005f); settings.setFlowSpeed(Math.round(settings.getFlowSpeed()*1000)/1000f);}
 
-        if (!settings.getLockedSettingAt(2) && util.isButtonClicked(viscosityButtons[0]) && settings.getViscosity() < 0.200) {settings.setViscosity(settings.getViscosity()+0.005f); settings.setViscosity(Math.round(settings.getViscosity()*1000)/1000f);}
-        if (!settings.getLockedSettingAt(2) && util.isButtonClicked(viscosityButtons[1]) && settings.getViscosity() > 0.005) {settings.setViscosity(settings.getViscosity()-0.005f); settings.setViscosity(Math.round(settings.getViscosity()*1000)/1000f);}
+        if (!settings.getLockedSettingAt(2) && util.isButtonClicked(viscosityButtons[0]) && settings.getViscosity() < 0.200f) {settings.setViscosity(settings.getViscosity()+0.005f); settings.setViscosity(Math.round(settings.getViscosity()*1000)/1000f);}
+        if (!settings.getLockedSettingAt(2) && util.isButtonClicked(viscosityButtons[1]) && settings.getViscosity() > 0.005f) {settings.setViscosity(settings.getViscosity()-0.005f); settings.setViscosity(Math.round(settings.getViscosity()*1000)/1000f);}
 
         if (!settings.getLockedSettingAt(3) && util.isButtonClicked(plotButtons[0])) {settings.setPlot((settings.getPlot()+1)%settings.getPlotValues().length);}
-        if (!settings.getLockedSettingAt(3) && util.isButtonClicked(plotButtons[1])) {settings.setPlot((settings.getPlot()-1)%settings.getPlotValues().length);}
+        if (!settings.getLockedSettingAt(3) && util.isButtonClicked(plotButtons[1])) {settings.setPlot(Math.floorMod(settings.getPlot()-1, settings.getPlotValues().length));}
 
         if (!settings.getLockedSettingAt(4) && util.isButtonClicked(brushSizeButtons[0])) {settings.changeBrushSize(1);}
         if (!settings.getLockedSettingAt(4) && util.isButtonClicked(brushSizeButtons[1])) {settings.changeBrushSize(-1);}
@@ -260,5 +260,9 @@ public class SettingsMenu implements Menu {
         if (!settings.getLockedSettingAt(11) && util.isButtonClicked(importFileButton)) {
             navigator.open(importFileMenu);
         }
+    }
+    @Override
+    public void onExit() {
+        renderDropdown = false;
     }
 }
