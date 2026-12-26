@@ -13,6 +13,7 @@ public class LevelsMenu implements Menu {
     private Settings settings;
     private LatticeBoltzmannCFDSolver cfdSolver;
     private Levels levels;
+    private Leaderboard leaderboardManager;
 
     private Menu settingsMenu;
 
@@ -24,12 +25,14 @@ public class LevelsMenu implements Menu {
     private Rectangle pauseButton;
     private Rectangle stepButton;
     private Rectangle closeTutorialButton;
+    private Rectangle renderSubmitScoreButton;
+    private Rectangle submitScoreButton;
 
     private Texture backIcon;
     private Texture settingsIcon;
     private Texture pauseIcon;
     private Texture stepIcon;
-    private Texture closeTutorialIcon;
+    private Texture smallCloseIcon;
 
     private float barriersTextX = 0;
     private float scoreTextX = 0;
@@ -39,6 +42,7 @@ public class LevelsMenu implements Menu {
         this.cfdSolver = LatticeBoltzmannCFDSolver.getInstance();
         this.settings = Settings.getInstance();
         this.levels = new Levels();
+        this.leaderboardManager = new Leaderboard();
 
         this.settingsMenu = settingsMenu;
 
@@ -46,7 +50,7 @@ public class LevelsMenu implements Menu {
         this.settingsIcon = util.loadIcon("settings");
         this.pauseIcon = util.loadIcon("pause");
         this.stepIcon = util.loadIcon("stepArrow");
-        this.closeTutorialIcon = util.loadIcon("closeTutorial");
+        this.smallCloseIcon = util.loadIcon("smallClose");
     }
 
     @Override
@@ -54,7 +58,7 @@ public class LevelsMenu implements Menu {
 
         if (settings.getSimulationRunning()) {
             cfdSolver.doStep();
-            cfdSolver.levelScoring();
+            cfdSolver.calculateDragScore();
         }
 
         sr.begin(ShapeRenderer.ShapeType.Filled);
@@ -83,6 +87,14 @@ public class LevelsMenu implements Menu {
                     util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 960, 590, 1200, 400, 16);
                     closeTutorialButton = util.renderRoundedRectangle(sr, Colours.QUIT_BUTTON.get(), 1515, 745, 40, 40, 16);
                 }
+
+                if (settings.getRenderSubmitScore()) { // menu open so renderSubmitScoreButton is the red close button
+                    util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 960, 590, 1200, 400, 16);
+                    renderSubmitScoreButton = util.renderRoundedRectangle(sr, Colours.QUIT_BUTTON.get(), 1515, 745, 40, 40, 16);
+                    submitScoreButton = util.renderRoundedRectangle(sr, Colours.RUN_BUTTON.get(), 960, 485, 200, 75, 16);
+                } else { // menu not opened so renderSubmitScoreButton is a button to the right of the score which says "submit"
+                    renderSubmitScoreButton = util.renderRoundedRectangle(sr, Colours.BUTTON_BG.get(), 1800, 1022.5f, 200, 75, 16);
+                }
             }
         sr.end();
 
@@ -105,6 +117,16 @@ public class LevelsMenu implements Menu {
                 barriersTextX = util.renderText(batch, settings.getAvailableBarriers() + "/" + settings.getMaxBarriers(), Colours.TEXT.get(), 685, 1022.5f, 36, TextAlignment.RIGHT); // barriers
                 scoreTextX = util.renderText(batch, Math.round(settings.getLevelScore()*10)/10d + "%", Colours.TEXT.get(), 1235, 1022.5f, 36, TextAlignment.LEFT); // score
 
+                if (!settings.getRenderSubmitScore()) {
+                    util.renderText(batch, "submit", Colours.TEXT.get(), 1800, 1022.5f, 36, TextAlignment.CENTRE);
+                } else {
+                    util.renderText(batch, "submit your solution", Colours.TEXT.get(), 960, 715, 64, TextAlignment.CENTRE);
+                    util.renderText(batch, "input your name", Colours.TEXT.get(), 960, 640, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, settings.getUsername(), Colours.TEXT.get(), 960, 590, 36, TextAlignment.CENTRE);
+                    util.renderText(batch, "submit", Colours.TEXT.get(), 960, 485, 36, TextAlignment.CENTRE);
+                    util.renderIcon(batch, smallCloseIcon, 1515, 745);
+                }
+
                 util.renderIcon(batch, backIcon, 57.5f, 1022.5f);
                 util.renderIcon(batch, settingsIcon, 1862.5f, 57.5f);
             }
@@ -116,9 +138,9 @@ public class LevelsMenu implements Menu {
     public void renderTutorial(SpriteBatch batch) {
         if (!settings.getRenderLevelTutorial() || !settings.getRenderUI()) {return;}
 
-        util.renderIcon(batch, closeTutorialIcon, 1515, 745);
+        util.renderIcon(batch, smallCloseIcon, 1515, 745);
 
-        util.renderText(batch, "Levels Information", Colours.TEXT.get(), 960, 740, 36, TextAlignment.CENTRE); // goal
+        util.renderText(batch, "levels information", Colours.TEXT.get(), 960, 715, 64, TextAlignment.CENTRE);
         util.renderText(batch, "goal: add barriers around the shape to reduce its drag", Colours.TEXT.get(), 960, 640, 36, TextAlignment.CENTRE); // goal
         util.renderText(batch, "left: barriers you have left / total barriers", Colours.TEXT.get(), 960, 590, 36, TextAlignment.CENTRE); // barriers explanation
         util.renderText(batch, "middle: scroll left, level name, scroll right", Colours.TEXT.get(), 960, 540, 36, TextAlignment.CENTRE); // level selection explanation
@@ -140,15 +162,15 @@ public class LevelsMenu implements Menu {
                 levels.loadSelectedLevel();
             }
 
-            if (!settings.getSimulationRunning() && util.isButtonClicked(runButton)) {
+            if (!settings.getSimulationRunning() && !settings.getRenderSubmitScore() && util.isButtonClicked(runButton)) {
                 settings.setSimulationRunning(true);
                 settings.setPlaceBarriers(false);
             }
-            else if (settings.getSimulationRunning() && util.isButtonClicked(pauseButton)) {
+            else if (settings.getSimulationRunning() && !settings.getRenderSubmitScore() && util.isButtonClicked(pauseButton)) {
                 settings.setSimulationRunning(false);
                 settings.setPlaceBarriers(false);
             }
-            if (util.isButtonClicked(stepButton)) {
+            if (!settings.getRenderSubmitScore() && util.isButtonClicked(stepButton)) {
                 settings.setPlaceBarriers(false);
                 if (!settings.getSimulationRunning()) {
                     cfdSolver.doStep();
@@ -157,6 +179,18 @@ public class LevelsMenu implements Menu {
             if (util.isButtonClicked(closeTutorialButton)) {
                 settings.setPlaceBarriers(false);
                 settings.setRenderLevelTutorial(false);
+            }
+            if (!settings.getRenderLevelTutorial() && util.isButtonClicked(renderSubmitScoreButton)) {
+                settings.setPlaceBarriers(false);
+                settings.setRenderSubmitScore(!settings.getRenderSubmitScore());
+                settings.setSimulationRunning(!settings.getRenderSubmitScore());
+            }
+            if (settings.getRenderSubmitScore() && util.isButtonClicked(submitScoreButton) && !settings.getUsername().isEmpty()) {
+                leaderboardManager.add(cfdSolver.getLevelSolutionUsingRLE());
+                settings.setPlaceBarriers(false);
+                settings.setRenderSubmitScore(!settings.getRenderSubmitScore());
+                settings.setSimulationRunning(!settings.getRenderSubmitScore());
+                settings.setUsername("");
             }
             if (util.isButtonClicked(backButton)) {
                 navigator.back();
@@ -175,6 +209,7 @@ public class LevelsMenu implements Menu {
         levels.loadSelectedLevel();
         settings.setLoadedLevel(true);
         settings.setLevelScore(0);
+        settings.setUsername("");
     }
 
     @Override
@@ -202,7 +237,6 @@ public class LevelsMenu implements Menu {
                 settings.setLevelNumber(settings.getLevelNumber()-1);
             }
         }
+        settings.setLevelScore(0);
     }
-
-    public LatticeBoltzmannCFDSolver getCfdSolver() {return cfdSolver;}
 }

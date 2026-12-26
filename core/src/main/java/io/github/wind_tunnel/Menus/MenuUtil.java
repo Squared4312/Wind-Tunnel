@@ -77,6 +77,7 @@ public class MenuUtil {
     }
 
     public boolean isButtonClicked(Rectangle button) {
+        if (button == null) {return false;}
         return (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT) && button.contains(Gdx.input.getX(), screenDimensions.y-Gdx.input.getY()));
     }
 

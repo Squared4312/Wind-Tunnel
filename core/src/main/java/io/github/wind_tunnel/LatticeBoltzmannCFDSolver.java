@@ -95,6 +95,8 @@ public class LatticeBoltzmannCFDSolver {
     private float crossSectionArea;
     private float relativeDrag;
 
+    private StringBuilder solution = new StringBuilder();
+
     private static LatticeBoltzmannCFDSolver instance;
 
     public static LatticeBoltzmannCFDSolver getInstance() {
@@ -501,7 +503,7 @@ public class LatticeBoltzmannCFDSolver {
 
         mouse.x = Gdx.input.getX();
         mouse.y = Gdx.graphics.getHeight()-Gdx.input.getY();
-        if (!settings.getPlaceBarriers()) {
+        if (!settings.getPlaceBarriers() && !settings.getRenderSubmitScore() && !settings.getRenderLevelTutorial()) {
             if (!Gdx.input.isButtonPressed(keybinds.getBindAt(9)) && !Gdx.input.isButtonPressed(keybinds.getBindAt(10))) {
                 settings.setPlaceBarriers(true);
             }
@@ -782,6 +784,27 @@ public class LatticeBoltzmannCFDSolver {
         }
     }
 
+    public String getLevelSolutionUsingRLE() {
+        int count = 0;
+        for (int index=0; index<barriers.length; index++) {
+            count += 1;
+            // count resets when the next cell is different
+            if (index == barriers.length-1 || barriers[index+1] != barriers[index]) {
+                if (solution.length() > 0) {
+                    solution.append(" ");
+                }
+                if (barriers[index]) {
+                    solution.append("1");
+                } else {
+                    solution.append("0");
+                }
+                solution.append("x").append(count);
+                count = 0;
+            }
+        }
+        return solution.toString();
+    }
+
     public Color[] calculateColours() {
         float[][] keyColours = {
             {0, 0, 1}, // blue (slowest)
@@ -826,7 +849,7 @@ public class LatticeBoltzmannCFDSolver {
         } else if (settings.getPlot() == 3) { // density
             colour = numOfColours*(0.5+(cellDensities[index]-1)*0.6*contrast*contrast);
         } else if (settings.getPlot() == 4) { // curl
-            colour = numOfColours*(0.5+calculateCurl(index)*1.5*contrast);;
+            colour = numOfColours*(0.5+calculateCurl(index)*1.5*contrast);
         }
         if (colour < 0) {colour = 0;}
         if (colour >= numOfColours) {colour = numOfColours-1;}
@@ -846,7 +869,7 @@ public class LatticeBoltzmannCFDSolver {
         return curl;
     }
 
-    public void levelScoring() {
+    public void calculateDragScore() {
         crossSectionArea = simulationY-2;
         if (neighbours == 19) {
             crossSectionArea *= simulationZ-2;

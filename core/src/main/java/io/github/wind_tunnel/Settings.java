@@ -38,7 +38,10 @@ public class Settings {
     private int maxBarriers = 0; // total number of barriers allowed
     private float levelScore = 0;
     private String[] levelNames = {"line", "circle", "airfoil", "pizza slice", "apple", "car" ,"stick man", ":)", "hello world", "troll face"}; // , "cube"
+
     private boolean renderLevelTutorial = true;
+    private boolean renderSubmitScore = false;
+    private String username = "";
 
     private Solver oldSolver;
     private int max3DResolution = 256;
@@ -138,6 +141,12 @@ public class Settings {
         this.cameraDistance =  25*(int) Math.pow(2, index); // 25* 2^index -> 25, 50, 100, 200, 400, 800
         this.selectedZPlane = Math.max(1, (int) (this.resolution.z/2));
     }
+
+    public String getUsername() {return this.username;}
+    public void setUsername(String username) {this.username = username;}
+
+    public boolean getRenderSubmitScore() {return this.renderSubmitScore;}
+    public void setRenderSubmitScore(boolean renderSubmitScore) {this.renderSubmitScore = renderSubmitScore;}
 
     public boolean getRenderLevelTutorial() {return this.renderLevelTutorial;}
     public void setRenderLevelTutorial(boolean renderLevelTutorial) {this.renderLevelTutorial = renderLevelTutorial;}

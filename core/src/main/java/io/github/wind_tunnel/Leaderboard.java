@@ -5,7 +5,6 @@ import com.badlogic.gdx.files.FileHandle;
 import java.io.FileWriter;
 import java.io.Writer;
 import java.util.ArrayList;
-import java.util.Arrays;
 
 public class Leaderboard {
     private Settings settings;
@@ -87,13 +86,10 @@ public class Leaderboard {
         return list;
     }
 
-    public void add(int levelNumber, String name, double score) {
-        file = Gdx.files.internal(leaderboardsFolder + levelNumber + ".txt");
-        if (!file.exists()) {return;}
-
+    public void add(String solutionRLE) {
         try {
-            fileWriter = new FileWriter(leaderboardsFolder + levelNumber + ".txt", true);
-            fileWriter.append(name).append(" | ").append(String.valueOf(score));
+            fileWriter = new FileWriter(leaderboardsFolder + (settings.getLevelNumber()-1) + ".txt", true);
+            fileWriter.append(settings.getUsername()).append(" | ").append(String.valueOf(Math.round(settings.getLevelScore()*10)/10d)).append(" | ").append(solutionRLE);
             fileWriter.write(System.lineSeparator());
             fileWriter.flush();
             fileWriter.close();

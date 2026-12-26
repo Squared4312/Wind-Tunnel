@@ -126,6 +126,4 @@ public class FreeplayMenu implements Menu {
     public void onResume() {
         cfdSolver.initialiseFluid();
     }
-
-    public LatticeBoltzmannCFDSolver getCfdSolver() {return cfdSolver;}
 }
