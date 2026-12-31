@@ -155,10 +155,10 @@ public class LevelsMenu implements Menu {
         util.renderIcon(batch, smallCloseIcon, 1515, 745);
 
         util.renderText(batch, "levels information", Colours.TEXT.get(), 960, 715, TextSize.HEADINGS.get(), TextAlignment.CENTRE);
-        util.renderText(batch, "goal: add barriers around the shape to reduce its drag", Colours.TEXT.get(), 960, 640, TextSize.TEXT.get(), TextAlignment.CENTRE); // goal
-        util.renderText(batch, "left: barriers you have left / total barriers", Colours.TEXT.get(), 960, 590, TextSize.TEXT.get(), TextAlignment.CENTRE); // barriers explanation
-        util.renderText(batch, "middle: scroll left, level name, scroll right", Colours.TEXT.get(), 960, 540, TextSize.TEXT.get(), TextAlignment.CENTRE); // level selection explanation
-        util.renderText(batch, "right: your score, where less drag means a higher score", Colours.TEXT.get(), 960, 490, TextSize.TEXT.get(), TextAlignment.CENTRE); // score explanation 1
+        util.renderText(batch, "the goal is to add barriers around the shape to reduce its drag", Colours.TEXT.get(), 960, 640, TextSize.TEXT.get(), TextAlignment.CENTRE); // goal
+        util.renderText(batch, "top left: barriers you have left / total barriers", Colours.TEXT.get(), 960, 590, TextSize.TEXT.get(), TextAlignment.CENTRE); // barriers explanation
+        util.renderText(batch, "top middle: level name", Colours.TEXT.get(), 960, 540, TextSize.TEXT.get(), TextAlignment.CENTRE); // level selection explanation
+        util.renderText(batch, "top right: your score, where less drag means a higher score", Colours.TEXT.get(), 960, 490, TextSize.TEXT.get(), TextAlignment.CENTRE); // score explanation 1
         util.renderText(batch, "100% means no drag, and near 0% is like hitting a wall", Colours.TEXT.get(), 960, 440, TextSize.TEXT.get(), TextAlignment.CENTRE); // score explanation 2
     }
 

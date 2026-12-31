@@ -115,6 +115,7 @@ public class FreeplayMenu implements Menu {
         settings.setLoadedLevel(false);
         cfdSolver.initialiseFluid();
         settings.setSimulationRunning(false);
+        settings.changeBrushSizeAndCameraDistanceAndSelectedZPlane();
     }
 
     @Override
