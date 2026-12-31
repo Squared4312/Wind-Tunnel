@@ -508,7 +508,7 @@ public class LatticeBoltzmannCFDSolver {
             }
         }
         if (neighbours == 9) {
-            cellPosition.set(Math.round(((mouse.x-(cellDimensions/2f))/Gdx.graphics.getWidth())*simulationX), Math.round(((mouse.y-(cellDimensions/2f))/Gdx.graphics.getHeight())*simulationY), 0);
+            cellPosition.set((int) (mouse.x/cellDimensions), (int) (mouse.y/cellDimensions), 0);
             settings.setIntersectionPoint(cellPosition);
 
             if (settings.getPlaceBarriers() && !(cellPosition.x <= 0 || cellPosition.x >= simulationX-1 || cellPosition.y <= 0 || cellPosition.y >= simulationY-1)) {
@@ -575,24 +575,24 @@ public class LatticeBoltzmannCFDSolver {
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
         sr.begin(ShapeRenderer.ShapeType.Filled);
-        sr.setColor(1, 1, 1, 0.4f);
+            sr.setColor(1, 1, 1, 0.4f);
 
-        for (int dx=-radius; dx<=radius; dx++) {
-            for (int dy=-radius; dy<=radius; dy++) {
-                if (dx*dx + dy*dy > radius*radius) { // if point is outside circle
-                    continue;
+            for (int dx=-radius; dx<=radius; dx++) {
+                for (int dy=-radius; dy<=radius; dy++) {
+                    if (dx*dx + dy*dy > radius*radius) { // if point is outside circle
+                        continue;
+                    }
+
+                    int cellX = x+dx;
+                    int cellY = y+dy;
+
+                    // point outside simulation area
+                    if (cellX <= 0 || cellX >= simulationX-1 || cellY <= 0 || cellY >= simulationY-1) {
+                        continue;
+                    }
+                    sr.rect(cellX*cellDimensions, cellY*cellDimensions, cellDimensions, cellDimensions);
                 }
-
-                int cellX = x+dx;
-                int cellY = y+dy;
-
-                // point outside simulation area
-                if (cellX <= 0 || cellX >= simulationX-1 || cellY <= 0 || cellY >= simulationY-1) {
-                    continue;
-                }
-                sr.rect(cellX*cellDimensions, cellY*cellDimensions, cellDimensions, cellDimensions);
             }
-        }
         sr.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
